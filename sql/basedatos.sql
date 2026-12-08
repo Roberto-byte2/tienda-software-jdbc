@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS creadores (
     nombre VARCHAR(50) NOT NULL UNIQUE,
     descripcion VARCHAR(150) NOT NULL,
     pais VARCHAR(40),
-    fecha_fundacion DATE
+    fechafundacion DATE
 );
 
 CREATE TABLE IF NOT EXISTS licencias (
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS licencias (
     fechacreacion DATE
 );
 
-CREATE TABLE IF NOT EXISTS software_libre (
+CREATE TABLE IF NOT EXISTS softwarelibre (
     idsoftwarelibre INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL UNIQUE,
     descripcion VARCHAR(150) NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS software_libre (
     FOREIGN KEY (idlicencia) REFERENCES licencias(idlicencia)
 );
 
-CREATE TABLE IF NOT EXISTS software_privado (
+CREATE TABLE IF NOT EXISTS softwareprivado (
     idsoftwareprivado INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL UNIQUE,
     descripcion VARCHAR(150) NOT NULL,
@@ -75,7 +75,7 @@ RETURNS BIT
 DETERMINISTIC
 READS SQL DATA
 BEGIN
-    IF EXISTS (SELECT 1 FROM software_libre WHERE nombre = f_nombre) THEN
+    IF EXISTS (SELECT 1 FROM softwarelibre WHERE nombre = f_nombre) THEN
         RETURN 1;
     END IF;
     RETURN 0;
@@ -86,7 +86,7 @@ RETURNS BIT
 DETERMINISTIC
 READS SQL DATA
 BEGIN
-    IF EXISTS (SELECT 1 FROM software_privado WHERE nombre = f_nombre) THEN
+    IF EXISTS (SELECT 1 FROM softwareprivado WHERE nombre = f_nombre) THEN
         RETURN 1;
     END IF;
     RETURN 0;

@@ -6,6 +6,7 @@ import com.github.lgooddatepicker.components.DatePicker;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.net.URL;
 
 public class Vista extends JFrame{
     private JPanel panel1;
@@ -72,6 +73,9 @@ public class Vista extends JFrame{
     private JPanel btnLicencia;
     private JPanel btmLibre;
     private JPanel btnPrivado;
+    private JScrollPane jsLicencias;
+    private JScrollPane jsLibre;
+    private JScrollPane jsPrivado;
 
 
     //busqueda
@@ -87,7 +91,7 @@ public class Vista extends JFrame{
     JMenuItem itemOpciones;
     JMenuItem itemDesconectar;
     JMenuItem itemSalir;
-    //OptionDialog optionDialog;
+    OptionDialog optionDialog;
 
     //cuadro dialogo
     JDialog adminPasswordDialog;
@@ -98,20 +102,85 @@ public class Vista extends JFrame{
         super(TITULO_FRAME);
         initFrame();
     }
-
     public void initFrame() {
+        URL iconUrl = getClass().getResource("/img/logo.png");
+        if (iconUrl != null) {
+            this.setIconImage(new ImageIcon(iconUrl).getImage());
+        }
+
+        this.setMinimumSize(new Dimension(500, 400));
+        panel1.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 10));
         this.setContentPane(panel1);
         this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-        this.pack();
-        this.setSize(new Dimension(this.getWidth() + 200, this.getHeight()));
-        this.setLocationRelativeTo(null);
-        this.setVisible(true);
-        //cuadro dialogo
-       // optionDialog = new OptionDialog(this);
+        jsLicencias.setPreferredSize(new Dimension(0, 80));
+        jsLibre.setPreferredSize(new Dimension(0, 80));
+        jsPrivado.setPreferredSize(new Dimension(0, 80));
+        txtDescripcionLicencia.setRows(4);
+        txtDescripcionLicencia.setLineWrap(true);
+        txtDescripcionLicencia.setWrapStyleWord(true);
+        txtDescripcionLibre.setRows(4);
+        txtDescripcionLibre.setLineWrap(true);
+        txtDescripcionLibre.setWrapStyleWord(true);
+        txtDescripcionPrivado.setRows(4);
+        txtDescripcionPrivado.setLineWrap(true);
+        txtDescripcionPrivado.setWrapStyleWord(true);
+        optionDialog = new OptionDialog(this);
         setMenu();
         setAdminDialog();
         setEnumComboBox();
         setTableModels();
+
+        JButton[] botonesNormales = {
+                btnValidate,
+                btnAnadirCreador, btnAnadirLicencia, btnAnadirLibre, btnAnadirPrivado,
+                btnModificarCreador, btnModificarLicencia, btnModificarLibre, btnModificarPrivado,
+                btnLimpiarCreador, btnLimpiarLicencias, btnLimpiarLibre, btnLimpiarPrivado
+        };
+        for (JButton b : botonesNormales) {
+            if (b != null) {
+                personalizarBoton(b);
+            }
+        }
+
+        JButton[] botonesEliminar = {
+                btnEliminarCreador, btnEliminarLicencia, btnEliminarLibre, btnEliminarPrivado
+        };
+        Color rojoEliminar = new Color(169, 68, 66);
+        for (JButton b : botonesEliminar) {
+            if (b != null) {
+                personalizarBoton(b);
+                b.setBackground(rojoEliminar);
+            }
+        }
+
+        this.pack();
+        this.setSize(new Dimension(this.getWidth() + 200, this.getHeight()));
+        this.setLocationRelativeTo(null);
+        this.setVisible(true);
+    }
+
+    private void createUIComponents() {
+        fechaCreacionLicencia =new DatePicker();
+        fechaCreacionLicencia.getComponentToggleCalendarButton()
+                .setIcon(new ImageIcon(getClass().getResource("/img/calendario.png")));
+        fechaCreacionLicencia.getComponentToggleCalendarButton()
+                .setText("");
+        fechaFundacionCreador =new DatePicker();
+        fechaFundacionCreador.getComponentToggleCalendarButton()
+                .setIcon(new ImageIcon(getClass().getResource("/img/calendario.png")));
+        fechaFundacionCreador.getComponentToggleCalendarButton()
+                .setText("");
+        fechaPublicacionLibre =new DatePicker();
+        fechaPublicacionLibre.getComponentToggleCalendarButton()
+                .setIcon(new ImageIcon(getClass().getResource("/img/calendario.png")));
+        fechaPublicacionLibre.getComponentToggleCalendarButton()
+                .setText("");
+        fechaPublicacionPrivado =new DatePicker();
+        fechaPublicacionPrivado.getComponentToggleCalendarButton()
+                .setIcon(new ImageIcon(getClass().getResource("/img/calendario.png")));
+        fechaPublicacionPrivado.getComponentToggleCalendarButton()
+                .setText("");
+
     }
 
     private void setMenu() {
@@ -213,6 +282,15 @@ public class Vista extends JFrame{
             comboProcesadorPrivado.addItem(constant.getValor());
         }
         comboProcesadorPrivado.setSelectedIndex(-1);
+    }
+    private void personalizarBoton(JButton boton) {
+        boton.setBackground(new Color(55, 85, 115));
+        boton.setForeground(Color.WHITE);
+        boton.setFocusPainted(false);
+        boton.setBorderPainted(false);
+        boton.setOpaque(true);
+        boton.setMargin(new Insets(8, 15, 8, 15));
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
     }
 
 }

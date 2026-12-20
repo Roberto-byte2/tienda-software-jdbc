@@ -1,92 +1,107 @@
-CREATE DATABASE if not exists tienda_software;
+CREATE DATABASE IF NOT EXISTS software_store;
 --
-USE tienda_software;
+USE software_store;
 --
 CREATE TABLE IF NOT EXISTS creadores (
-idcreador int auto_increment primary key,
-nombre varchar(50) not null unique,
-descripcion varchar(150) not null,
-pais varchar(40),
-fechafundacion date);
+    idcreador INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+    descripcion VARCHAR(150) NOT NULL,
+    pais VARCHAR(40),
+    fechafundacion DATE
+);
 --
 CREATE TABLE IF NOT EXISTS licencias (
-idlicencia int auto_increment primary key,
-nombre varchar(40) not null unique,
-descripcion varchar(150) not null,
-tipolicencia varchar(30) not null,
-fechacreacion date);
+    idlicencia INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(40) NOT NULL UNIQUE,
+    descripcion VARCHAR(150) NOT NULL,
+    tipolicencia VARCHAR(30) NOT NULL,
+    fechacreacion DATE
+);
 --
 CREATE TABLE IF NOT EXISTS softwarelibre (
-idsoftwarelibre int auto_increment primary key,
-nombre varchar(50) not null unique,
-descripcion varchar(150) not null,
-idcreador int not null,
-idlicencia int not null,
-sistemaoperativo varchar(30) not null,
-tipoproducto varchar(30) not null,
-fechapublicacion date);
+    idsoftwarelibre INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+    descripcion VARCHAR(150) NOT NULL,
+    idcreador INT NOT NULL,
+    idlicencia INT NOT NULL,
+    sistemaoperativo VARCHAR(30) NOT NULL,
+    tipoproducto VARCHAR(30) NOT NULL,
+    fechapublicacion DATE
+);
 --
 CREATE TABLE IF NOT EXISTS softwareprivado (
-idsoftwareprivado int auto_increment primary key,
-nombre varchar(50) not null unique,
-descripcion varchar(150) not null,
-idcreador int not null,
-idlicencia int not null,
-precio decimal(10,2) not null,
-ram varchar(30) not null,
-procesador varchar(30) not null,
-tipoproducto varchar(30) not null,
-sistemaoperativo varchar(30) not null,
-fechapublicacion date);
+    idsoftwareprivado INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+    descripcion VARCHAR(150) NOT NULL,
+    idcreador INT NOT NULL,
+    idlicencia INT NOT NULL,
+    precio DECIMAL(10,2) NOT NULL,
+    ram VARCHAR(30) NOT NULL,
+    procesador VARCHAR(30) NOT NULL,
+    tipoproducto VARCHAR(30) NOT NULL,
+    sistemaoperativo VARCHAR(30) NOT NULL,
+    fechapublicacion DATE
+);
 --
-alter table softwarelibre
-add foreign key (idcreador) references creadores(idcreador),
-add foreign key (idlicencia) references licencias(idlicencia);
+ALTER TABLE softwarelibre
+    ADD FOREIGN KEY (idcreador) REFERENCES creadores(idcreador),
+    ADD FOREIGN KEY (idlicencia) REFERENCES licencias(idlicencia);
 --
-alter table softwareprivado
-add foreign key (idcreador) references creadores(idcreador),
-add foreign key (idlicencia) references licencias(idlicencia);
+ALTER TABLE softwareprivado
+    ADD FOREIGN KEY (idcreador) REFERENCES creadores(idcreador),
+    ADD FOREIGN KEY (idlicencia) REFERENCES licencias(idlicencia);
 --
-create function existeNombreCreador (f_nombre varchar(50))
-returns bit
-deterministic
-reads sql data
-begin
-	if exists (select 1 from creadores where nombre like f_nombre) then
-		return 1;
-	end if;
-	return 0;
-end;
+DROP FUNCTION IF EXISTS existeNombreCreador;
 --
-create function existeNombreLicencia (f_nombre varchar(40))
-returns bit
-deterministic
-reads sql data
-begin
-	if exists (select 1 from licencias where nombre like f_nombre) then
-		return 1;
-	end if;
-	return 0;
-end;
+CREATE FUNCTION existeNombreCreador(f_nombre VARCHAR(50))
+RETURNS BIT
+BEGIN
+    declare i int;
+    set i=0;
+    while (i<(select max(idcreador) from creadores) do
+    if ((select nombre from creadores where idcreador = (i+1)) like f_nombre)
+    then return 1;
+    end if;
+    set =i+1;
+    end while;
+    return 0;
+END;
 --
-create function existeSoftwareLibre (f_nombre varchar(50))
-returns bit
-deterministic
-reads sql data
-begin
-	if exists (select 1 from softwarelibre where nombre like f_nombre) then
-		return 1;
-	end if;
-	return 0;
-end;
+DROP FUNCTION IF EXISTS existeNombreLicencia;
 --
-create function existeSoftwarePrivado (f_nombre varchar(50))
-returns bit
-deterministic
-reads sql data
-begin
-	if exists (select 1 from softwareprivado where nombre like f_nombre) then
-		return 1;
-	end if;
-	return 0;
-end;
+CREATE FUNCTION existeNombreLicencia(f_nombre VARCHAR(40))
+RETURNS BIT
+DETERMINISTIC
+READS SQL DATA
+BEGIN
+    IF EXISTS (SELECT 1 FROM licencias WHERE nombre = f_nombre) THEN
+        RETURN 1;
+    END IF;
+    RETURN 0;
+END;
+--
+DROP FUNCTION IF EXISTS existeSoftwareLibre;
+--
+CREATE FUNCTION existeSoftwareLibre(f_nombre VARCHAR(50))
+RETURNS BIT
+DETERMINISTIC
+READS SQL DATA
+BEGIN
+    IF EXISTS (SELECT 1 FROM softwarelibre WHERE nombre = f_nombre) THEN
+        RETURN 1;
+    END IF;
+    RETURN 0;
+END;
+--
+DROP FUNCTION IF EXISTS existeSoftwarePrivado;
+--
+CREATE FUNCTION existeSoftwarePrivado(f_nombre VARCHAR(50))
+RETURNS BIT
+DETERMINISTIC
+READS SQL DATA
+BEGIN
+    IF EXISTS (SELECT 1 FROM softwareprivado WHERE nombre = f_nombre) THEN
+        RETURN 1;
+    END IF;
+    RETURN 0;
+END;

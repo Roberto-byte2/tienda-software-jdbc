@@ -19,7 +19,7 @@ public class Vista extends JFrame{
     JTextField txtDescripcionCreador;
     JTextField txtPaisCreador;
     DatePicker fechaFundacionCreador;
-    private JTable creadoresTabla;
+    JTable creadoresTabla;
     JButton btnAnadirCreador;
     JButton btnModificarCreador;
     JButton btnEliminarCreador;
@@ -31,7 +31,7 @@ public class Vista extends JFrame{
     JTextArea txtDescripcionLicencia;
     JComboBox comboTipoLicencia;
     DatePicker fechaCreacionLicencia;
-    private JTable licenciasTabla;
+    JTable licenciasTabla;
     JButton btnAnadirLicencia;
     JButton btnModificarLicencia;
     JButton btnEliminarLicencia;
@@ -46,7 +46,7 @@ public class Vista extends JFrame{
     JComboBox comboSistemaOperativoLibre;
     JComboBox comboTipoProductoLibre;
     DatePicker fechaPublicacionLibre;
-    private JTable softwareLibreTabla;
+    JTable softwareLibreTabla;
     JButton btnAnadirLibre;
     JButton btnModificarLibre;
     JButton btnEliminarLibre;
@@ -64,7 +64,7 @@ public class Vista extends JFrame{
     JComboBox comboTipoProductoPrivado;
     JComboBox comboSistemaOperativoPrivado;
     DatePicker fechaPublicacionPrivado;
-    private JTable softwarePrivadoTabla;
+    JTable softwarePrivadoTabla;
     JButton btnAnadirPrivado;
     JButton btnModificarPrivado;
     JButton btnEliminarPrivado;
@@ -91,6 +91,7 @@ public class Vista extends JFrame{
     JMenuItem itemOpciones;
     JMenuItem itemDesconectar;
     JMenuItem itemSalir;
+    JMenuItem itemSobre;
     OptionDialog optionDialog;
 
     //cuadro dialogo
@@ -190,10 +191,13 @@ public class Vista extends JFrame{
         itemOpciones.setActionCommand("Opciones");
         itemDesconectar = new JMenuItem("Desconectar");
         itemDesconectar.setActionCommand("Desconectar");
+        itemSobre = new JMenuItem("Sobre");
+        itemSobre.setActionCommand("Sobre");
         itemSalir = new JMenuItem("Salir");
         itemSalir.setActionCommand("Salir");
         menu.add(itemOpciones);
         menu.add(itemDesconectar);
+        menu.add(itemSobre);
         menu.add(itemSalir);
         mbBar.add(menu);
         mbBar.add(Box.createHorizontalGlue());
@@ -284,13 +288,7 @@ public class Vista extends JFrame{
         comboProcesadorPrivado.setSelectedIndex(-1);
     }
     private void personalizarBoton(JButton boton) {
-        boton.setBackground(new Color(55, 85, 115));
-        boton.setForeground(Color.WHITE);
-        boton.setFocusPainted(false);
-        boton.setBorderPainted(false);
-        boton.setOpaque(true);
-        boton.setMargin(new Insets(8, 15, 8, 15));
-        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+      util.Util.estilizarBotonAzul(boton);
     }
 
 }

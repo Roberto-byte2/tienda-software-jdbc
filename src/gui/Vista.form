@@ -111,6 +111,7 @@
                       <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="eliminarCreador"/>
                       <text value="Eliminar"/>
                     </properties>
                   </component>
@@ -119,6 +120,7 @@
                       <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="anadirCreador"/>
                       <text value="Añadir"/>
                     </properties>
                   </component>
@@ -127,6 +129,7 @@
                       <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="modificarCreador"/>
                       <text value="Modificar"/>
                     </properties>
                   </component>
@@ -135,6 +138,7 @@
                       <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="limpiarCreador"/>
                       <text value="Limpiar"/>
                     </properties>
                   </component>
@@ -249,6 +253,7 @@
                       <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="modificarLicencia"/>
                       <text value="Modificar"/>
                     </properties>
                   </component>
@@ -257,6 +262,7 @@
                       <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="eliminarLicencia"/>
                       <text value="Eliminar"/>
                     </properties>
                   </component>
@@ -265,6 +271,7 @@
                       <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="anadirLicencia"/>
                       <text value="Añadir"/>
                     </properties>
                   </component>
@@ -273,6 +280,7 @@
                       <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="limpiarLicencia"/>
                       <text value="Limpiar"/>
                     </properties>
                   </component>
@@ -427,6 +435,7 @@
                       <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="anadirLibre"/>
                       <text value="Añadir"/>
                     </properties>
                   </component>
@@ -435,6 +444,7 @@
                       <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="modificarLibre"/>
                       <text value="Modificar"/>
                     </properties>
                   </component>
@@ -443,6 +453,7 @@
                       <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="eliminarLibre"/>
                       <text value="Eliminar"/>
                     </properties>
                   </component>
@@ -451,6 +462,7 @@
                       <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="limpiarLibre"/>
                       <text value="Limpiar"/>
                     </properties>
                   </component>
@@ -646,6 +658,7 @@
                       <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="anadirPrivado"/>
                       <text value="Añadir"/>
                     </properties>
                   </component>
@@ -654,6 +667,7 @@
                       <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="modificarPrivado"/>
                       <text value="Modificar"/>
                     </properties>
                   </component>
@@ -662,6 +676,7 @@
                       <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="eliminarPrivado"/>
                       <text value="Eliminar"/>
                     </properties>
                   </component>
@@ -670,6 +685,7 @@
                       <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                     </constraints>
                     <properties>
+                      <actionCommand value="limpiarPrivado"/>
                       <text value="Limpiar"/>
                     </properties>
                   </component>

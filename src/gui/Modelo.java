@@ -1,11 +1,9 @@
 package gui;
 
-import java.io.BufferedReader;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.Properties;
 
 public class Modelo {
     private String ip;
@@ -34,33 +32,45 @@ public class Modelo {
         return adminPassword;
     }
 
+    public Modelo(){ getPropValues(); }
     void conectar() {
         try {
-            conexion= DriverManager.getConnection(
-                    "jdbc:mysql://"+ip+":"+port+"/"+base,user,password);
+            conexion = DriverManager.getConnection(
+                    "jdbc:mysql://" + ip + ":" + port + "/" + base, user, password);
         } catch (SQLException e) {
             try {
-                conexion= DriverManager.getConnection(
-                        "jdbc:mysql://"+ip+":3006/mibase",user,password);
-                PreparedStatement statement=null;
-                String code=leerFichero();
+                conexion = DriverManager.getConnection(
+                        "jdbc:mysql://" + ip + ":" + port + "/", user, password);
+                String code = leerFichero();
                 String[] query = code.split("--");
-                for (String aQuery:query) {
-                    statement=conexion.prepareStatement(aQuery);
-                    statement.executeUpdate();
+                for (String aQuery : query) {
+                    String sql = aQuery.trim();
+                    if (!sql.isEmpty()) {
+                        try (PreparedStatement statement = conexion.prepareStatement(sql)) {
+                            statement.executeUpdate();
+                        }
+                    }
                 }
-                assert statement!=null;
-                statement.close();
-            } catch (SQLException | FileNotFoundException ex) {
-                ex.printStackTrace();
-            } catch (IOException ex) {
+            } catch (SQLException | IOException ex) {
                 ex.printStackTrace();
             }
         }
     }
 
+    void desconectar() {
+        try {
+            if (conexion != null) {
+                conexion.close();
+                conexion = null;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+
     private String leerFichero() throws IOException {
-        BufferedReader reader = new BufferedReader(new FileReader("basedatos_java.sql"));
+        BufferedReader reader = new BufferedReader(new FileReader("sql/basedatos_java.sql"));
         String linea;
         StringBuilder stringBuilder = new StringBuilder();
         while ((linea = reader.readLine()) != null) {
@@ -70,14 +80,6 @@ public class Modelo {
         return stringBuilder.toString();
     }
 
-    void desconectar() {
-        try {
-            conexion.close();
-            conexion=null;
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
 
 // ***** CREADORES *****
 
@@ -148,7 +150,12 @@ public class Modelo {
     }
 
     ResultSet consultarCreadores() {
-        String sentenciaSql = "SELECT * FROM creadores";
+        String sentenciaSql = "SELECT idcreador AS 'ID', " +
+                "nombre AS 'Nombre', " +
+                "descripcion AS 'Descripción', " +
+                "pais AS 'País', " +
+                "fechafundacion AS 'Fecha de fundación' " +
+                "FROM creadores";
         PreparedStatement sentencia = null;
         ResultSet resultado = null;
         try {
@@ -161,20 +168,21 @@ public class Modelo {
     }
 
     boolean creadorYaExiste(String nombre) {
-        String consulta="SELECT existeNombreCreador(?)";
-        PreparedStatement function;
+        String consulta = "SELECT existeNombreCreador(?)";
         boolean nombreExists = false;
-        try {
-            function=conexion.prepareStatement(consulta);
-            function.setString(1,nombre);
-            ResultSet rs=function.executeQuery();
-            rs.next();
-            nombreExists=rs.getBoolean(1);
+        try (PreparedStatement function = conexion.prepareStatement(consulta)) {
+            function.setString(1, nombre);
+            try (ResultSet rs = function.executeQuery()) {
+                if (rs.next()) {
+                    nombreExists = rs.getBoolean(1);
+                }
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return nombreExists;
     }
+
     // ***** LICENCIAS *****
 
     void insertarLicencia(String nombre, String descripcion, String tipoLicencia, LocalDate fechaCreacion) {
@@ -245,7 +253,12 @@ public class Modelo {
     }
 
     ResultSet consultarLicencias() {
-        String sentenciaSql = "SELECT * FROM licencias";
+        String sentenciaSql = "SELECT idlicencia AS 'ID', " +
+                "nombre AS 'Nombre', " +
+                "descripcion AS 'Descripción', " +
+                "tipolicencia AS 'Tipo de licencia', " +
+                "fechacreacion AS 'Fecha de creación' " +
+                "FROM licencias";
         PreparedStatement sentencia = null;
         ResultSet resultado = null;
         try {
@@ -256,16 +269,18 @@ public class Modelo {
         }
         return resultado;
     }
+
+
     boolean existeNombreLicencia(String nombre) {
-        String consulta="SELECT existeNombreLicencia(?)";
-        PreparedStatement function;
+        String consulta = "SELECT existeNombreLicencia(?)";
         boolean nombreExists = false;
-        try {
-            function=conexion.prepareStatement(consulta);
-            function.setString(1,nombre);
-            ResultSet rs=function.executeQuery();
-            rs.next();
-            nombreExists=rs.getBoolean(1);
+        try (PreparedStatement function = conexion.prepareStatement(consulta)) {
+            function.setString(1, nombre);
+            try (ResultSet rs = function.executeQuery()) {
+                if (rs.next()) {
+                    nombreExists = rs.getBoolean(1);
+                }
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -349,7 +364,17 @@ public class Modelo {
             }
         }
     ResultSet consultarSoftwareLibre() {
-        String sentenciaSql = "SELECT * FROM softwarelibre";
+        String sentenciaSql = "SELECT sl.idsoftwarelibre AS 'ID', " +
+                "sl.nombre AS 'Nombre', " +
+                "sl.descripcion AS 'Descripción', " +
+                "CONCAT(c.idcreador, ' - ', c.nombre) AS 'Creador', " +
+                "CONCAT(l.idlicencia, ' - ', l.nombre) AS 'Licencia', " +
+                "sl.sistemaoperativo AS 'Sistema operativo', " +
+                "sl.tipoproducto AS 'Tipo de producto', " +
+                "sl.fechapublicacion AS 'Fecha de publicación' " +
+                "FROM softwarelibre AS sl " +
+                "INNER JOIN creadores AS c ON c.idcreador = sl.idcreador " +
+                "INNER JOIN licencias AS l ON l.idlicencia = sl.idlicencia";
         PreparedStatement sentencia = null;
         ResultSet resultado = null;
         try {
@@ -361,20 +386,21 @@ public class Modelo {
         return resultado;
     }
     boolean existeSoftwareLibre(String nombre) {
-        String consulta="SELECT existeSoftwareLibre(?)";
-        PreparedStatement function;
+        String consulta = "SELECT existeSoftwareLibre(?)";
         boolean nombreExists = false;
-        try {
-            function=conexion.prepareStatement(consulta);
-            function.setString(1,nombre);
-            ResultSet rs=function.executeQuery();
-            rs.next();
-            nombreExists=rs.getBoolean(1);
+        try (PreparedStatement function = conexion.prepareStatement(consulta)) {
+            function.setString(1, nombre);
+            try (ResultSet rs = function.executeQuery()) {
+                if (rs.next()) {
+                    nombreExists = rs.getBoolean(1);
+                }
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return nombreExists;
     }
+
 
     // ***** SOFTWARE PRIVADO *****
 
@@ -462,8 +488,22 @@ public class Modelo {
             }
         }
     }
+
     ResultSet consultarSoftwarePrivado() {
-        String sentenciaSql = "SELECT * FROM softwareprivado";
+        String sentenciaSql = "SELECT sp.idsoftwareprivado AS 'ID', " +
+                "sp.nombre AS 'Nombre', " +
+                "sp.descripcion AS 'Descripción', " +
+                "CONCAT(c.idcreador, ' - ', c.nombre) AS 'Creador', " +
+                "CONCAT(l.idlicencia, ' - ', l.nombre) AS 'Licencia', " +
+                "sp.precio AS 'Precio', " +
+                "sp.ram AS 'RAM', " +
+                "sp.procesador AS 'Procesador', " +
+                "sp.tipoproducto AS 'Tipo de producto', " +
+                "sp.sistemaoperativo AS 'Sistema operativo', " +
+                "sp.fechapublicacion AS 'Fecha de publicación' " +
+                "FROM softwareprivado AS sp " +
+                "INNER JOIN creadores AS c ON c.idcreador = sp.idcreador " +
+                "INNER JOIN licencias AS l ON l.idlicencia = sp.idlicencia";
         PreparedStatement sentencia = null;
         ResultSet resultado = null;
         try {
@@ -474,31 +514,57 @@ public class Modelo {
         }
         return resultado;
     }
+
     boolean existeSoftwarePrivado(String nombre) {
-        String consulta="SELECT existeSoftwarePrivado(?)";
-        PreparedStatement function;
+        String consulta = "SELECT existeSoftwarePrivado(?)";
         boolean nombreExists = false;
-        try {
-            function=conexion.prepareStatement(consulta);
-            function.setString(1,nombre);
-            ResultSet rs=function.executeQuery();
-            rs.next();
-            nombreExists=rs.getBoolean(1);
+        try (PreparedStatement function = conexion.prepareStatement(consulta)) {
+            function.setString(1, nombre);
+            try (ResultSet rs = function.executeQuery()) {
+                if (rs.next()) {
+                    nombreExists = rs.getBoolean(1);
+                }
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return nombreExists;
     }
 
-
     void getPropValues() {
-
+        Properties prop = new Properties();
+        try (InputStream inputStream = new FileInputStream("config.properties")) {
+            prop.load(inputStream);
+            ip = prop.getProperty("ip");
+            port = prop.getProperty("port", "3306");
+            base = prop.getProperty("base");
+            user = prop.getProperty("user");
+            password = prop.getProperty("pass");
+            adminPassword = prop.getProperty("admin");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
-    void setPropValues() {
-
+    void setPropValues(String ip, String port, String base, String user, String pass, String adminPass) {
+        Properties prop = new Properties();
+        prop.setProperty("ip", ip);
+        prop.setProperty("port", port);
+        prop.setProperty("base", base);
+        prop.setProperty("user", user);
+        prop.setProperty("pass", pass);
+        prop.setProperty("admin", adminPass);
+        try (OutputStream out = new FileOutputStream("config.properties")) {
+            prop.store(out, null);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        this.ip = ip;
+        this.port = port;
+        this.base = base;
+        this.user = user;
+        this.password = pass;
+        this.adminPassword = adminPass;
     }
-
-
 
 }

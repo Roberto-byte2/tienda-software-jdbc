@@ -54,16 +54,15 @@ public class Modelo {
             try {
                 conexion = DriverManager.getConnection(
                         "jdbc:mysql://" + ip + ":" + port + "/", user, password);
+                PreparedStatement statement = null;
                 String code = leerFichero();
                 String[] query = code.split("--");
                 for (String aQuery : query) {
-                    String sql = aQuery.trim();
-                    if (!sql.isEmpty()) {
-                        try (PreparedStatement statement = conexion.prepareStatement(sql)) {
-                            statement.executeUpdate();
-                        }
-                    }
+                    statement = conexion.prepareStatement(aQuery);
+                    statement.executeUpdate();
                 }
+                assert statement != null;
+                statement.close();
             } catch (SQLException | IOException ex) {
                 ex.printStackTrace();
             }
@@ -203,7 +202,7 @@ public class Modelo {
                 "nombre AS 'Nombre', " +
                 "descripcion AS 'Descripción', " +
                 "pais AS 'País', " +
-                "fechafundacion AS 'Fecha de fundación' " +
+                "fechafundacion AS 'Fecha fundación' " +
                 "FROM creadores";
         PreparedStatement sentencia = null;
         ResultSet resultado = null;
@@ -602,7 +601,7 @@ public class Modelo {
     void setPropValues(String ip, String port, String base, String user, String pass, String adminPass) {
         Properties prop = new Properties();
         prop.setProperty("ip", ip);
-        prop.setProperty("port", port);
+        prop.setProperty("port", port == null || port.isBlank()? "3306" : port.trim());
         prop.setProperty("base", base);
         prop.setProperty("user", user);
         prop.setProperty("pass", pass);
@@ -621,7 +620,7 @@ public class Modelo {
     }
     java.util.List<String> obtenerCreadoresCombo() {
         java.util.List<String> items = new java.util.ArrayList<>();
-        String sql = "SELECT idcreador, nombre FROM creadores ORDER BY nombre";
+        String sql = "SELECT idcreador, nombre FROM creadores ORDER BY idcreador";
         try (PreparedStatement ps = conexion.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -635,7 +634,7 @@ public class Modelo {
 
     java.util.List<String> obtenerLicenciasCombo() {
         java.util.List<String> items = new java.util.ArrayList<>();
-        String sql = "SELECT idlicencia, nombre FROM licencias ORDER BY nombre";
+        String sql = "SELECT idlicencia, nombre FROM licencias ORDER BY idlicencia";
         try (PreparedStatement ps = conexion.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {

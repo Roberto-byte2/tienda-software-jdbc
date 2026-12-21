@@ -1,6 +1,6 @@
-CREATE DATABASE IF NOT EXISTS software_store;
+CREATE DATABASE IF NOT EXISTS tienda_software;
 --
-USE software_store;
+USE tienda_software;
 --
 CREATE TABLE IF NOT EXISTS creadores (
     idcreador INT AUTO_INCREMENT PRIMARY KEY,
@@ -54,17 +54,19 @@ ALTER TABLE softwareprivado
 DROP FUNCTION IF EXISTS existeNombreCreador;
 --
 CREATE FUNCTION existeNombreCreador(f_nombre VARCHAR(50))
-RETURNS BIT
+RETURNS TINYINT(1)
+DETERMINISTIC
+READS SQL DATA
 BEGIN
-    declare i int;
-    set i=0;
-    while (i<(select max(idcreador) from creadores) do
-    if ((select nombre from creadores where idcreador = (i+1)) like f_nombre)
-    then return 1;
-    end if;
-    set =i+1;
-    end while;
-    return 0;
+    DECLARE existe INT DEFAULT 0;
+
+    SELECT COUNT(*)
+    INTO existe
+    FROM creadores
+    WHERE LOWER(TRIM(nombre)) = LOWER(TRIM(f_nombre))
+    LIMIT 1;
+
+    RETURN IF(existe > 0, 1, 0);
 END;
 --
 DROP FUNCTION IF EXISTS existeNombreLicencia;

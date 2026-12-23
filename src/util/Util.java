@@ -2,7 +2,9 @@ package util;
 
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import java.awt.*;
 import java.io.File;
+import java.util.Set;
 
 public class Util {
     public static void mensajeError(String mensaje) {
@@ -11,8 +13,29 @@ public class Util {
     }
 
     public static int mensajeConfirmacion(String mensaje, String titulo) {
-        return JOptionPane.showConfirmDialog(null, mensaje,
-                titulo, JOptionPane.YES_NO_OPTION);
+        JOptionPane pane = new JOptionPane(
+                mensaje,
+                JOptionPane.QUESTION_MESSAGE,
+                JOptionPane.YES_NO_OPTION
+        );
+
+        JDialog dialog = pane.createDialog(titulo);
+        estilizarBotonesDialogo(dialog);
+        dialog.setVisible(true);
+        dialog.dispose();
+
+        Object valor = pane.getValue();
+        return (valor instanceof Integer) ? (Integer) valor : JOptionPane.CLOSED_OPTION;
+    }
+
+    private static void estilizarBotonesDialogo(Container container) {
+        for (Component comp : container.getComponents()) {
+            if (comp instanceof JButton) {
+                estilizarBotonAzul((JButton) comp);
+            } else if (comp instanceof Container) {
+                estilizarBotonesDialogo((Container) comp);
+            }
+        }
     }
 
     public static void showErrorAlert(String mensaje) {
@@ -33,6 +56,7 @@ public class Util {
         dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
     }
+
     public static void showWarningAlert(String mensaje) {
         JOptionPane.showMessageDialog(null, mensaje,
                 "Aviso", JOptionPane.WARNING_MESSAGE);
@@ -42,7 +66,6 @@ public class Util {
         JOptionPane.showMessageDialog(null, mensaje,
                 "Informacion", JOptionPane.INFORMATION_MESSAGE);
     }
-
 
 
     public static void estilizarBotonAzul(JButton boton) {
@@ -81,3 +104,5 @@ public class Util {
         dialog.setVisible(true);
     }
 }
+
+

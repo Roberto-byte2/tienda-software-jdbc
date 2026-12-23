@@ -214,6 +214,33 @@ public class Modelo {
         }
         return resultado;
     }
+    ResultSet buscarCreadores(String palabra) {
+        String filtro = (palabra == null) ? "" : palabra.trim();
+        String sentenciaSql = "SELECT idcreador AS 'ID', " +
+                "nombre AS 'Nombre', " +
+                "descripcion AS 'Descripción', " +
+                "pais AS 'País', " +
+                "fechafundacion AS 'Fecha fundación' " +
+                "FROM creadores " +
+                "WHERE LOWER(nombre) LIKE LOWER(?) " +
+                "   OR LOWER(descripcion) LIKE LOWER(?) " +
+                "   OR LOWER(pais) LIKE LOWER(?)";
+
+        PreparedStatement sentencia = null;
+        ResultSet resultado = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            String patron = "%" + filtro + "%";
+            sentencia.setString(1, patron);
+            sentencia.setString(2, patron);
+            sentencia.setString(3, patron);
+            resultado = sentencia.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return resultado;
+    }
+
 
     boolean creadorYaExiste(String nombre) {
         String consulta = "SELECT existeNombreCreador(?)";
@@ -311,6 +338,30 @@ public class Modelo {
         ResultSet resultado = null;
         try {
             sentencia = conexion.prepareStatement(sentenciaSql);
+            resultado = sentencia.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return resultado;
+    }
+    ResultSet buscarLicencias(String palabra) {
+        String filtro = (palabra == null) ? "" : palabra.trim();
+        String sentenciaSql = "SELECT idlicencia AS 'ID', " +
+                "nombre AS 'Nombre', " +
+                "descripcion AS 'Descripción', " +
+                "tipolicencia AS 'Tipo de licencia', " +
+                "fechacreacion AS 'Fecha de creación' " +
+                "FROM licencias " +
+                "WHERE LOWER(nombre) LIKE LOWER(?) " +
+                "   OR LOWER(descripcion) LIKE LOWER(?)";
+
+        PreparedStatement sentencia = null;
+        ResultSet resultado = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            String patron = "%" + filtro + "%";
+            sentencia.setString(1, patron);
+            sentencia.setString(2, patron);
             resultado = sentencia.executeQuery();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -429,6 +480,38 @@ public class Modelo {
         ResultSet resultado = null;
         try {
             sentencia = conexion.prepareStatement(sentenciaSql);
+            resultado = sentencia.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return resultado;
+    }
+
+    ResultSet buscarSoftwareLibre(String palabra) {
+        String filtro = (palabra == null) ? "" : palabra.trim();
+        String sentenciaSql ="SELECT sl.idsoftwarelibre AS 'ID', " +
+                "sl.nombre AS 'Nombre', " +
+                "sl.descripcion AS 'Descripción', " +
+                "CONCAT(c.idcreador, ' - ', c.nombre) AS 'Creador', " +
+                "CONCAT(l.idlicencia, ' - ', l.nombre) AS 'Licencia', " +
+                "sl.sistemaoperativo AS 'Sistema operativo', " +
+                "sl.tipoproducto AS 'Tipo de producto', " +
+                "sl.fechapublicacion AS 'Fecha de publicación' " +
+                "FROM softwarelibre AS sl " +
+                "INNER JOIN creadores AS c ON c.idcreador = sl.idcreador " +
+                "INNER JOIN licencias AS l ON l.idlicencia = sl.idlicencia " +
+                "WHERE LOWER(sl.nombre) LIKE LOWER(?) " +
+                "OR LOWER(c.nombre) LIKE LOWER(?) " +
+                "OR LOWER(l.nombre) LIKE LOWER(?)";
+
+        PreparedStatement sentencia = null;
+        ResultSet resultado = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            String patron = "%" + filtro + "%";
+            sentencia.setString(1, patron);
+            sentencia.setString(2, patron);
+            sentencia.setString(3, patron);
             resultado = sentencia.executeQuery();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -566,6 +649,7 @@ public class Modelo {
         return resultado;
     }
 
+
     boolean existeSoftwarePrivado(String nombre) {
         String consulta = "SELECT existeSoftwarePrivado(?)";
         boolean nombreExists = false;
@@ -580,6 +664,42 @@ public class Modelo {
             e.printStackTrace();
         }
         return nombreExists;
+    }
+
+    ResultSet buscarSoftwarePrivado(String palabra) {
+        String filtro = (palabra == null) ? "" : palabra.trim();
+        String sentenciaSql =
+                "SELECT sp.idsoftwareprivado AS 'ID', " +
+                        "sp.nombre AS 'Nombre', " +
+                        "sp.descripcion AS 'Descripción', " +
+                        "CONCAT(c.idcreador, ' - ', c.nombre) AS 'Creador', " +
+                        "CONCAT(l.idlicencia, ' - ', l.nombre) AS 'Licencia', " +
+                        "sp.precio AS 'Precio', " +
+                        "sp.ram AS 'RAM', " +
+                        "sp.procesador AS 'Procesador', " +
+                        "sp.tipoproducto AS 'Tipo de producto', " +
+                        "sp.sistemaoperativo AS 'Sistema operativo', " +
+                        "sp.fechapublicacion AS 'Fecha de publicación' " +
+                        "FROM softwareprivado AS sp " +
+                        "INNER JOIN creadores AS c ON c.idcreador = sp.idcreador " +
+                        "INNER JOIN licencias AS l ON l.idlicencia = sp.idlicencia " +
+                        "WHERE LOWER(sp.nombre) LIKE LOWER(?) " +
+                        "   OR LOWER(c.nombre) LIKE LOWER(?) " +
+                        "   OR LOWER(l.nombre) LIKE LOWER(?)";
+
+        PreparedStatement sentencia = null;
+        ResultSet resultado = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            String patron = "%" + filtro + "%";
+            sentencia.setString(1, patron);
+            sentencia.setString(2, patron);
+            sentencia.setString(3, patron);
+            resultado = sentencia.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return resultado;
     }
 
     void getPropValues() {

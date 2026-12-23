@@ -2,11 +2,17 @@ package gui;
 
 import base.enums.*;
 import com.github.lgooddatepicker.components.DatePicker;
+import util.Util;
 
 import javax.swing.*;
+import javax.swing.border.Border;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.net.URL;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Vista extends JFrame{
     private JPanel panel1;
@@ -90,9 +96,12 @@ public class Vista extends JFrame{
     //menu
     JMenuItem itemOpciones;
     JMenuItem itemDesconectar;
-    JMenuItem itemSalir;
+    JMenuItem itemBuscar;
     JMenuItem itemSobre;
+    JMenuItem itemSalir;
+
     OptionDialog optionDialog;
+    SearchDialog searchDialog;
 
     //cuadro dialogo
     JDialog adminPasswordDialog;
@@ -101,6 +110,7 @@ public class Vista extends JFrame{
 
     public Vista() {
         super(TITULO_FRAME);
+        setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         initFrame();
     }
     public void initFrame() {
@@ -126,10 +136,12 @@ public class Vista extends JFrame{
         txtDescripcionPrivado.setLineWrap(true);
         txtDescripcionPrivado.setWrapStyleWord(true);
         optionDialog = new OptionDialog(this);
+        searchDialog = new SearchDialog(this);
         setMenu();
         setAdminDialog();
         setEnumComboBox();
         setTableModels();
+        aplicarEstilos();
 
         JButton[] botonesNormales = {
                 btnValidate,
@@ -153,7 +165,6 @@ public class Vista extends JFrame{
                 b.setBackground(rojoEliminar);
             }
         }
-
         this.pack();
         this.setSize(new Dimension(this.getWidth() + 200, this.getHeight()));
         this.setLocationRelativeTo(null);
@@ -191,12 +202,15 @@ public class Vista extends JFrame{
         itemOpciones.setActionCommand("Opciones");
         itemDesconectar = new JMenuItem("Desconectar");
         itemDesconectar.setActionCommand("Desconectar");
+        itemBuscar = new JMenuItem("Buscar");
+        itemBuscar.setActionCommand("abrirBusqueda");
         itemSobre = new JMenuItem("Sobre");
         itemSobre.setActionCommand("Sobre");
         itemSalir = new JMenuItem("Salir");
         itemSalir.setActionCommand("Salir");
         menu.add(itemOpciones);
         menu.add(itemDesconectar);
+        menu.add(itemBuscar);
         menu.add(itemSobre);
         menu.add(itemSalir);
         mbBar.add(menu);
@@ -290,5 +304,75 @@ public class Vista extends JFrame{
     private void personalizarBoton(JButton boton) {
       util.Util.estilizarBotonAzul(boton);
     }
+    private void aplicarEstilos() {
+        Color azul = new Color(55, 85, 115);
+        Color blanco = Color.WHITE;
+
+        JMenuBar menuBar = getJMenuBar();
+        if (menuBar != null) {
+            menuBar.setBorder(BorderFactory.createEmptyBorder());
+            menuBar.setBorderPainted(false);
+        }
+
+        estilizarPestanas(tabbedPanel1);
+        estilizarTablas(azul, blanco);
+
+    }
+
+    private void estilizarPestanas(JTabbedPane tabs) {
+        if (tabs == null) {
+            return;
+        }
+
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            String titulo = tabs.getTitleAt(i);
+            JLabel lbl = new JLabel(titulo, SwingConstants.CENTER) {};
+            lbl.setOpaque(false);
+            lbl.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
+            tabs.setTabComponentAt(i, lbl);
+        }
+
+        tabs.addChangeListener(e -> tabs.repaint());
+        tabs.repaint();
+    }
+    private void estilizarTablas(Color azul, Color blanco) {
+        JTable[] tablas = {
+                creadoresTabla, licenciasTabla, softwareLibreTabla, softwarePrivadoTabla
+        };
+
+        for (JTable tabla : tablas) {
+            if (tabla == null) {
+                continue;
+            }
+            JTableHeader header = tabla.getTableHeader();
+            if (header == null) {
+                continue;
+            }
+            header.setReorderingAllowed(false);
+            header.setPreferredSize(new Dimension(header.getPreferredSize().width, 30));
+
+            header.setDefaultRenderer((table, value, isSelected, hasFocus, row, column) -> {
+                JLabel lbl = new JLabel(value != null ? value.toString() : "", SwingConstants.CENTER) {
+                    @Override
+                    protected void paintComponent(Graphics g) {
+                        g.setColor(azul);
+                        g.fillRect(0, 0, getWidth(), getHeight());
+                        super.paintComponent(g);
+                    }
+                };
+                lbl.setOpaque(false);
+                lbl.setForeground(blanco);
+                lbl.setFont(table.getTableHeader().getFont().deriveFont(Font.BOLD));
+                lbl.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 0, 1, 1, azul.darker()),
+                        BorderFactory.createEmptyBorder(4, 6, 4, 6)
+                ));
+                return lbl;
+            });
+
+            header.repaint();
+        }
+    }
+
 
 }

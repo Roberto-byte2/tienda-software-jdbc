@@ -57,6 +57,11 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         vista.btnModificarPrivado.addActionListener(this);
         vista.btnLimpiarPrivado.addActionListener(this);
         vista.btnEliminarPrivado.addActionListener(this);
+
+        vista.itemBuscar.addActionListener(this);
+        vista.searchDialog.btnBuscar.setActionCommand("Buscar");
+        vista.searchDialog.btnBuscar.addActionListener(this);
+        vista.searchDialog.getRootPane().setDefaultButton(vista.searchDialog.btnBuscar);
     }
 
     void iniciar() {
@@ -271,295 +276,387 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
             case "Opciones":
                 vista.adminPasswordDialog.setVisible(true);
                 break;
+
+            case "abrirBusqueda":
+                abrirBusqueda();
+                break;
+
+            case "Buscar":
+               ejecutarBusqueda();
+                break;
+
             case "Desconectar":
                 modelo.desconectar();
                 break;
+
             case "Salir":
-                System.exit(0);
+                salir();
                 break;
+
             case "abrirOpciones":
                 abrirOpciones();
                 break;
+
             case "Sobre":
                 Util.mostrarAcercaDe(vista);
                 break;
+
             case "guardarOpciones":
                 guardarOpciones();
                 break;
+
             case "limpiarCreador":
                 limpiarCamposCreador();
                 break;
+
             case "limpiarLicencia":
                 limpiarCamposLicencias();
                 break;
+
             case "limpiarLibre":
                 limpiarCamposLibre();
                 break;
+
             case "limpiarPrivado":
                 limpiarCamposPrivado();
                 break;
+
             case "refrescar":
                 refrescarTodo();
                 break;
+
             case "anadirCreador":
-                if (comprobarCreadoresVacio()) {
-                    Util.showErrorAlert("Rellena todos los campos");
-                } else if (modelo.creadorYaExiste(vista.txtNombreCreador.getText())) {
-                    Util.showErrorAlert("Ese creador ya existe\nIntroduce otro");
-                    vista.creadoresTabla.clearSelection();
-                } else {
-                    modelo.insertarCreador(
-                            vista.txtNombreCreador.getText().trim(),
-                            vista.txtDescripcionCreador.getText().trim(),
-                            vista.txtPaisCreador.getText().trim(),
-                            vista.fechaFundacionCreador.getDate()
-                    );
-                }
-                refrescarCreadores();
-                limpiarCamposCreador();
+                anadirCreador();
                 break;
+
             case "anadirLicencia":
-                if (comprobarLicenciasVacio()) {
-                    Util.showErrorAlert("Rellena todos los campos");
-                } else if (modelo.existeNombreLicencia(vista.txtNombreLicencia.getText().trim())) {
-                    Util.showErrorAlert("Esa licencia ya existe\nIntroduce otra licencia");
-                    vista.licenciasTabla.clearSelection();
-                } else {
-                    modelo.insertarLicencia(
-                            vista.txtNombreLicencia.getText().trim(),
-                            vista.txtDescripcionLicencia.getText().trim(),
-                            String.valueOf(vista.comboTipoLicencia.getSelectedItem()),
-                            vista.fechaCreacionLicencia.getDate()
-                    );
-                }
-                refrescarLicencias();
-                limpiarCamposLicencias();
+                anadirLicencia();
                 break;
+
             case "anadirLibre":
-                if (comprobarLibreVacio()) {
-                    Util.showErrorAlert("Rellena todos los campos");
-                } else if (modelo.existeSoftwareLibre(vista.txtNombreLibre.getText().trim())) {
-                    Util.showErrorAlert("Ese software libre ya existe\nIntroduce otro");
-                    vista.softwareLibreTabla.clearSelection();
-                } else {
-                    int idCreador = extraerIdCombo(vista.comboCreadorLibre.getSelectedItem());
-                    int idLicencia = extraerIdCombo(vista.comboLicenciaLibre.getSelectedItem());
-                    if (idCreador == -1 || idLicencia == -1) {
-                        Util.showErrorAlert("Selecciona un creador y una licencia válidos");
-                        break;
-                    }
-                    modelo.insertarSoftwareLibre(
-                            vista.txtNombreLibre.getText().trim(),
-                            vista.txtDescripcionLibre.getText().trim(),
-                            idCreador,
-                            idLicencia,
-                            String.valueOf(vista.comboSistemaOperativoLibre.getSelectedItem()),
-                            String.valueOf(vista.comboTipoProductoLibre.getSelectedItem()),
-                            vista.fechaPublicacionLibre.getDate()
-                    );
-                    refrescarLibre();
-                    limpiarCamposLibre();
-                }
+                anadirLibre();
                 break;
             case "anadirPrivado":
-                if (comprobarPrivadoVacio()) {
-                    Util.showErrorAlert("Rellena todos los campos");
-                } else if (modelo.existeSoftwarePrivado(vista.txtNombrePrivado.getText().trim())) {
-                    Util.showErrorAlert("Ese software privado ya existe\nIntroduce otro");
-                    vista.softwarePrivadoTabla.clearSelection();
-                } else {
-                    int idCreador = extraerIdCombo(vista.comboCreadorPrivado.getSelectedItem());
-                    int idLicencia = extraerIdCombo(vista.comboLicenciaPrivado.getSelectedItem());
-                    if (idCreador == -1 || idLicencia == -1) {
-                        Util.showErrorAlert("Selecciona un creador y una licencia válidos");
-                        break;
-                    }
-                    try {
-                        float precio = Float.parseFloat(vista.txtPrecioPrivado.getText().trim().replace(',', '.'));
-                        modelo.insertarSoftwarePrivado(
-                                vista.txtNombrePrivado.getText().trim(),
-                                vista.txtDescripcionPrivado.getText().trim(),
-                                idCreador,
-                                idLicencia,
-                                precio,
-                                String.valueOf(vista.comboRamPrivado.getSelectedItem()),
-                                String.valueOf(vista.comboProcesadorPrivado.getSelectedItem()),
-                                String.valueOf(vista.comboTipoProductoPrivado.getSelectedItem()),
-                                String.valueOf(vista.comboSistemaOperativoPrivado.getSelectedItem()),
-                                vista.fechaPublicacionPrivado.getDate()
-                        );
-                        refrescarPrivado();
-                        limpiarCamposPrivado();
-                    } catch (NumberFormatException nfe) {
-                        Util.showErrorAlert("Introduce un precio válido");
-                    }
-                }
+                anadirPrivado();
                 break;
-            case "eliminarCreador": {
-                int row = vista.creadoresTabla.getSelectedRow();
-                if (row != -1) {
-                    int id = Integer.parseInt(String.valueOf(vista.creadoresTabla.getValueAt(row, 0)));
-                    modelo.borrarCreador(id);
-                    limpiarCamposCreador();
-                    refrescarCreadores();
-                } else {
-                    Util.showErrorAlert("Tienes que seleccionar una fila para poder eliminar");
-                }
+
+            case "eliminarCreador":
+                eliminarCreador();
                 break;
+
+            case "eliminarLicencia":
+                eliminarLicencia();
+                break;
+
+            case "eliminarLibre":
+                eliminarLibre();
+                break;
+
+            case "eliminarPrivado":
+                eliminarPrivado();
+                break;
+
+            case "modificarCreador":
+                modificarCreador();
+                break;
+
+            case "modificarLicencia":
+                modificarLicencia();
+                break;
+
+            case "modificarLibre":
+                modificarLibre();
+                break;
+
+            case "modificarPrivado":
+                modificarPrivado();
+                break;
+
+        default:
+        break;
+    }
+
+}
+
+    private void salir() {
+        int opcion = Util.mensajeConfirmacion(
+                "¿Seguro que quieres salir de la aplicación?",
+                "Confirmar salida"
+        );
+        if (opcion == JOptionPane.YES_OPTION) {
+            modelo.desconectar();
+            vista.dispose();
+            System.exit(0);
+        }
+    }
+
+    private void abrirBusqueda() {
+        vista.searchDialog.table1.setModel(new javax.swing.table.DefaultTableModel());
+        vista.searchDialog.txtBusqueda.setText("");
+        vista.searchDialog.btnBuscarCreador.setSelected(true);
+        vista.searchDialog.setLocationRelativeTo(vista);
+        vista.searchDialog.setVisible(true);
+    }
+
+    private void modificarPrivado() {
+        int row = vista.softwarePrivadoTabla.getSelectedRow();
+        if (row == -1) {
+            Util.showErrorAlert("Selecciona un registro de software privado");
+            return;
+        }
+        if (comprobarPrivadoVacio()) {
+            Util.showErrorAlert("Rellena todos los campos");
+            return;
+        }
+        int idCreador = extraerIdCombo(vista.comboCreadorPrivado.getSelectedItem());
+        int idLicencia = extraerIdCombo(vista.comboLicenciaPrivado.getSelectedItem());
+        if (idCreador == -1 || idLicencia == -1) {
+            Util.showErrorAlert("Selecciona un creador y una licencia válidos");
+            return;
+        }
+        try {
+            float precio = Float.parseFloat(vista.txtPrecioPrivado.getText().trim().replace(',', '.'));
+            int id = Integer.parseInt(String.valueOf(vista.softwarePrivadoTabla.getValueAt(row, 0)));
+            modelo.modificarSoftwarePrivado(
+                    vista.txtNombrePrivado.getText().trim(),
+                    vista.txtDescripcionPrivado.getText().trim(),
+                    idCreador,
+                    idLicencia,
+                    precio,
+                    String.valueOf(vista.comboRamPrivado.getSelectedItem()),
+                    String.valueOf(vista.comboProcesadorPrivado.getSelectedItem()),
+                    String.valueOf(vista.comboTipoProductoPrivado.getSelectedItem()),
+                    String.valueOf(vista.comboSistemaOperativoPrivado.getSelectedItem()),
+                    vista.fechaPublicacionPrivado.getDate(),
+                    id
+            );
+            refrescarPrivado();
+            limpiarCamposPrivado();
+        } catch (NumberFormatException nfe) {
+            Util.showErrorAlert("Introduce un precio válido");
+        }
+    }
+
+
+    private void modificarLibre() {
+        int row = vista.softwareLibreTabla.getSelectedRow();
+        if (row == -1) {
+            Util.showErrorAlert("Selecciona un registro de software libre");
+            return;
+        }
+        if (comprobarLibreVacio()) {
+            Util.showErrorAlert("Rellena todos los campos");
+            return;
+        }
+        int idCreador = extraerIdCombo(vista.comboCreadorLibre.getSelectedItem());
+        int idLicencia = extraerIdCombo(vista.comboLicenciaLibre.getSelectedItem());
+        if (idCreador == -1 || idLicencia == -1) {
+            Util.showErrorAlert("Selecciona un creador y una licencia válidos");
+            return;
+        }
+        int id = Integer.parseInt(String.valueOf(vista.softwareLibreTabla.getValueAt(row, 0)));
+        modelo.modificarSoftwareLibre(
+                vista.txtNombreLibre.getText().trim(),
+                vista.txtDescripcionLibre.getText().trim(),
+                idCreador,
+                idLicencia,
+                String.valueOf(vista.comboSistemaOperativoLibre.getSelectedItem()),
+                String.valueOf(vista.comboTipoProductoLibre.getSelectedItem()),
+                vista.fechaPublicacionLibre.getDate(),
+                id
+        );
+        refrescarLibre();
+        limpiarCamposLibre();
+    }
+
+    private void modificarLicencia() {
+        int row = vista.licenciasTabla.getSelectedRow();
+        if (row == -1) {
+            Util.showErrorAlert("Selecciona una licencia de la tabla");
+            return;
+        }
+        if (comprobarLicenciasVacio()) {
+            Util.showErrorAlert("Rellena todos los campos");
+            return;
+        }
+        int id = Integer.parseInt(String.valueOf(vista.licenciasTabla.getValueAt(row, 0)));
+        modelo.modificarLicencia(
+                vista.txtNombreLicencia.getText().trim(),
+                vista.txtDescripcionLicencia.getText().trim(),
+                String.valueOf(vista.comboTipoLicencia.getSelectedItem()),
+                vista.fechaCreacionLicencia.getDate(),
+                id
+        );
+        refrescarLicencias();
+        limpiarCamposLicencias();
+    }
+
+    private void modificarCreador() {
+        int row = vista.creadoresTabla.getSelectedRow();
+        if (row == -1) {
+            Util.showErrorAlert("Selecciona un creador de la tabla");
+            return;
+        }
+        if (comprobarCreadoresVacio()) {
+            Util.showErrorAlert("Rellena todos los campos");
+            return;
+        }
+        int id = Integer.parseInt(String.valueOf(vista.creadoresTabla.getValueAt(row, 0)));
+        modelo.modificarCreador(
+                vista.txtNombreCreador.getText().trim(),
+                vista.txtDescripcionCreador.getText().trim(),
+                vista.txtPaisCreador.getText().trim(),
+                vista.fechaFundacionCreador.getDate(),
+                id
+        );
+        refrescarCreadores();
+        limpiarCamposCreador();
+    }
+
+    private void eliminarPrivado() {
+        int row = vista.softwarePrivadoTabla.getSelectedRow();
+        if (row != -1) {
+            int id = Integer.parseInt(String.valueOf(vista.softwarePrivadoTabla.getValueAt(row, 0)));
+            modelo.borrarSoftwarePrivado(id);
+            limpiarCamposPrivado();
+            refrescarPrivado();
+        } else {
+            Util.showErrorAlert("Tienes que seleccionar una fila para poder eliminar");
+        }
+    }
+
+    private void eliminarLibre() {
+        int row = vista.softwareLibreTabla.getSelectedRow();
+        if (row != -1) {
+            int id = Integer.parseInt(String.valueOf(vista.softwareLibreTabla.getValueAt(row, 0)));
+            modelo.borrarSoftwareLibre(id);
+            limpiarCamposLibre();
+            refrescarLibre();
+        } else {
+            Util.showErrorAlert("Tienes que seleccionar una fila para poder eliminar");
+        }
+    }
+
+    private void eliminarLicencia() {
+        int row = vista.licenciasTabla.getSelectedRow();
+        if (row != -1) {
+            int id = Integer.parseInt(String.valueOf(vista.licenciasTabla.getValueAt(row, 0)));
+            modelo.borrarLicencia(id);
+            limpiarCamposLicencias();
+            refrescarLicencias();
+        } else {
+            Util.showErrorAlert("Tienes que seleccionar una fila para poder eliminar");
+        }
+    }
+
+    private void eliminarCreador() {
+        int row = vista.creadoresTabla.getSelectedRow();
+        if (row != -1) {
+            int id = Integer.parseInt(String.valueOf(vista.creadoresTabla.getValueAt(row, 0)));
+            modelo.borrarCreador(id);
+            limpiarCamposCreador();
+            refrescarCreadores();
+        } else {
+            Util.showErrorAlert("Tienes que seleccionar una fila para poder eliminar");
+        }
+    }
+
+    private void anadirPrivado() {
+        if (comprobarPrivadoVacio()) {
+            Util.showErrorAlert("Rellena todos los campos");
+        } else if (modelo.existeSoftwarePrivado(vista.txtNombrePrivado.getText().trim())) {
+            Util.showErrorAlert("Ese software privado ya existe\nIntroduce otro");
+            vista.softwarePrivadoTabla.clearSelection();
+        } else {
+            int idCreador = extraerIdCombo(vista.comboCreadorPrivado.getSelectedItem());
+            int idLicencia = extraerIdCombo(vista.comboLicenciaPrivado.getSelectedItem());
+            if (idCreador == -1 || idLicencia == -1) {
+                Util.showErrorAlert("Selecciona un creador y una licencia válidos");
+                return;
             }
-            case "eliminarLicencia": {
-                int row = vista.licenciasTabla.getSelectedRow();
-                if (row != -1) {
-                    int id = Integer.parseInt(String.valueOf(vista.licenciasTabla.getValueAt(row, 0)));
-                    modelo.borrarLicencia(id);
-                    limpiarCamposLicencias();
-                    refrescarLicencias();
-                } else {
-                    Util.showErrorAlert("Tienes que seleccionar una fila para poder eliminar");
-                }
-                break;
-            }
-            case "eliminarLibre": {
-                int row = vista.softwareLibreTabla.getSelectedRow();
-                if (row != -1) {
-                    int id = Integer.parseInt(String.valueOf(vista.softwareLibreTabla.getValueAt(row, 0)));
-                    modelo.borrarSoftwareLibre(id);
-                    limpiarCamposLibre();
-                    refrescarLibre();
-                } else {
-                    Util.showErrorAlert("Tienes que seleccionar una fila para poder eliminar");
-                }
-                break;
-            }
-            case "eliminarPrivado": {
-                int row = vista.softwarePrivadoTabla.getSelectedRow();
-                if (row != -1) {
-                    int id = Integer.parseInt(String.valueOf(vista.softwarePrivadoTabla.getValueAt(row, 0)));
-                    modelo.borrarSoftwarePrivado(id);
-                    limpiarCamposPrivado();
-                    refrescarPrivado();
-                } else {
-                    Util.showErrorAlert("Tienes que seleccionar una fila para poder eliminar");
-                }
-                break;
-            }
-            case "modificarCreador": {
-                int row = vista.creadoresTabla.getSelectedRow();
-                if (row == -1) {
-                    Util.showErrorAlert("Selecciona un creador de la tabla");
-                    break;
-                }
-                if (comprobarCreadoresVacio()) {
-                    Util.showErrorAlert("Rellena todos los campos");
-                    break;
-                }
-                int id = Integer.parseInt(String.valueOf(vista.creadoresTabla.getValueAt(row, 0)));
-                modelo.modificarCreador(
-                        vista.txtNombreCreador.getText().trim(),
-                        vista.txtDescripcionCreador.getText().trim(),
-                        vista.txtPaisCreador.getText().trim(),
-                        vista.fechaFundacionCreador.getDate(),
-                        id
-                );
-                refrescarCreadores();
-                limpiarCamposCreador();
-                break;
-            }
-            case "modificarLicencia": {
-                int row = vista.licenciasTabla.getSelectedRow();
-                if (row == -1) {
-                    Util.showErrorAlert("Selecciona una licencia de la tabla");
-                    break;
-                }
-                if (comprobarLicenciasVacio()) {
-                    Util.showErrorAlert("Rellena todos los campos");
-                    break;
-                }
-                int id = Integer.parseInt(String.valueOf(vista.licenciasTabla.getValueAt(row, 0)));
-                modelo.modificarLicencia(
-                        vista.txtNombreLicencia.getText().trim(),
-                        vista.txtDescripcionLicencia.getText().trim(),
-                        String.valueOf(vista.comboTipoLicencia.getSelectedItem()),
-                        vista.fechaCreacionLicencia.getDate(),
-                        id
-                );
-                refrescarLicencias();
-                limpiarCamposLicencias();
-                break;
-            }
-            case "modificarLibre": {
-                int row = vista.softwareLibreTabla.getSelectedRow();
-                if (row == -1) {
-                    Util.showErrorAlert("Selecciona un registro de software libre");
-                    break;
-                }
-                if (comprobarLibreVacio()) {
-                    Util.showErrorAlert("Rellena todos los campos");
-                    break;
-                }
-                int idCreador = extraerIdCombo(vista.comboCreadorLibre.getSelectedItem());
-                int idLicencia = extraerIdCombo(vista.comboLicenciaLibre.getSelectedItem());
-                if (idCreador == -1 || idLicencia == -1) {
-                    Util.showErrorAlert("Selecciona un creador y una licencia válidos");
-                    break;
-                }
-                int id = Integer.parseInt(String.valueOf(vista.softwareLibreTabla.getValueAt(row, 0)));
-                modelo.modificarSoftwareLibre(
-                        vista.txtNombreLibre.getText().trim(),
-                        vista.txtDescripcionLibre.getText().trim(),
+            try {
+                float precio = Float.parseFloat(vista.txtPrecioPrivado.getText().trim().replace(',', '.'));
+                modelo.insertarSoftwarePrivado(
+                        vista.txtNombrePrivado.getText().trim(),
+                        vista.txtDescripcionPrivado.getText().trim(),
                         idCreador,
                         idLicencia,
-                        String.valueOf(vista.comboSistemaOperativoLibre.getSelectedItem()),
-                        String.valueOf(vista.comboTipoProductoLibre.getSelectedItem()),
-                        vista.fechaPublicacionLibre.getDate(),
-                        id
+                        precio,
+                        String.valueOf(vista.comboRamPrivado.getSelectedItem()),
+                        String.valueOf(vista.comboProcesadorPrivado.getSelectedItem()),
+                        String.valueOf(vista.comboTipoProductoPrivado.getSelectedItem()),
+                        String.valueOf(vista.comboSistemaOperativoPrivado.getSelectedItem()),
+                        vista.fechaPublicacionPrivado.getDate()
                 );
-                refrescarLibre();
-                limpiarCamposLibre();
-                break;
+                refrescarPrivado();
+                limpiarCamposPrivado();
+            } catch (NumberFormatException nfe) {
+                Util.showErrorAlert("Introduce un precio válido");
             }
-            case "modificarPrivado": {
-                int row = vista.softwarePrivadoTabla.getSelectedRow();
-                if (row == -1) {
-                    Util.showErrorAlert("Selecciona un registro de software privado");
-                    break;
-                }
-                if (comprobarPrivadoVacio()) {
-                    Util.showErrorAlert("Rellena todos los campos");
-                    break;
-                }
-                int idCreador = extraerIdCombo(vista.comboCreadorPrivado.getSelectedItem());
-                int idLicencia = extraerIdCombo(vista.comboLicenciaPrivado.getSelectedItem());
-                if (idCreador == -1 || idLicencia == -1) {
-                    Util.showErrorAlert("Selecciona un creador y una licencia válidos");
-                    break;
-                }
-                try {
-                    float precio = Float.parseFloat(vista.txtPrecioPrivado.getText().trim().replace(',', '.'));
-                    int id = Integer.parseInt(String.valueOf(vista.softwarePrivadoTabla.getValueAt(row, 0)));
-                    modelo.modificarSoftwarePrivado(
-                            vista.txtNombrePrivado.getText().trim(),
-                            vista.txtDescripcionPrivado.getText().trim(),
-                            idCreador,
-                            idLicencia,
-                            precio,
-                            String.valueOf(vista.comboRamPrivado.getSelectedItem()),
-                            String.valueOf(vista.comboProcesadorPrivado.getSelectedItem()),
-                            String.valueOf(vista.comboTipoProductoPrivado.getSelectedItem()),
-                            String.valueOf(vista.comboSistemaOperativoPrivado.getSelectedItem()),
-                            vista.fechaPublicacionPrivado.getDate(),
-                            id
-                    );
-                    refrescarPrivado();
-                    limpiarCamposPrivado();
-                } catch (NumberFormatException nfe) {
-                    Util.showErrorAlert("Introduce un precio válido");
-                }
-                break;
-            }
-            default:
-                break;
         }
+    }
+
+    private void anadirLibre() {
+        if (comprobarLibreVacio()) {
+            Util.showErrorAlert("Rellena todos los campos");
+        } else if (modelo.existeSoftwareLibre(vista.txtNombreLibre.getText().trim())) {
+            Util.showErrorAlert("Ese software libre ya existe\nIntroduce otro");
+            vista.softwareLibreTabla.clearSelection();
+        } else {
+            int idCreador = extraerIdCombo(vista.comboCreadorLibre.getSelectedItem());
+            int idLicencia = extraerIdCombo(vista.comboLicenciaLibre.getSelectedItem());
+            if (idCreador == -1 || idLicencia == -1) {
+                Util.showErrorAlert("Selecciona un creador y una licencia válidos");
+                return;
+            }
+            modelo.insertarSoftwareLibre(
+                    vista.txtNombreLibre.getText().trim(),
+                    vista.txtDescripcionLibre.getText().trim(),
+                    idCreador,
+                    idLicencia,
+                    String.valueOf(vista.comboSistemaOperativoLibre.getSelectedItem()),
+                    String.valueOf(vista.comboTipoProductoLibre.getSelectedItem()),
+                    vista.fechaPublicacionLibre.getDate()
+            );
+            refrescarLibre();
+            limpiarCamposLibre();
+        }
+    }
+
+    private void anadirLicencia() {
+        if (comprobarLicenciasVacio()) {
+            Util.showErrorAlert("Rellena todos los campos");
+        } else if (modelo.existeNombreLicencia(vista.txtNombreLicencia.getText().trim())) {
+            Util.showErrorAlert("Esa licencia ya existe\nIntroduce otra licencia");
+            vista.licenciasTabla.clearSelection();
+        } else {
+            modelo.insertarLicencia(
+                    vista.txtNombreLicencia.getText().trim(),
+                    vista.txtDescripcionLicencia.getText().trim(),
+                    String.valueOf(vista.comboTipoLicencia.getSelectedItem()),
+                    vista.fechaCreacionLicencia.getDate()
+            );
+        }
+        refrescarLicencias();
+        limpiarCamposLicencias();
+    }
+
+    private void anadirCreador() {
+        if (comprobarCreadoresVacio()) {
+            Util.showErrorAlert("Rellena todos los campos");
+        } else if (modelo.creadorYaExiste(vista.txtNombreCreador.getText())) {
+            Util.showErrorAlert("Ese creador ya existe\nIntroduce otro");
+            vista.creadoresTabla.clearSelection();
+        } else {
+            modelo.insertarCreador(
+                    vista.txtNombreCreador.getText().trim(),
+                    vista.txtDescripcionCreador.getText().trim(),
+                    vista.txtPaisCreador.getText().trim(),
+                    vista.fechaFundacionCreador.getDate()
+            );
+        }
+        refrescarCreadores();
+        limpiarCamposCreador();
     }
 
     private int extraerIdCombo(Object item) {
@@ -682,55 +779,72 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
             Util.showErrorAlert("La contraseña no es correcta");
         }
     }
-
     private void cargarCombosCreadores() {
-        Object prevLibre = vista.comboCreadorLibre.getSelectedItem();
-        Object prevPrivado = vista.comboCreadorPrivado.getSelectedItem();
-
-        vista.comboCreadorLibre.removeAllItems();
-        vista.comboCreadorPrivado.removeAllItems();
-
-        for (String item : modelo.obtenerCreadoresCombo()) {
-            vista.comboCreadorLibre.addItem(item);
-            vista.comboCreadorPrivado.addItem(item);
-        }
-
-        if (prevLibre != null) {
-            vista.comboCreadorLibre.setSelectedItem(prevLibre);
-        }
-        if (prevPrivado != null) {
-            vista.comboCreadorPrivado.setSelectedItem(prevPrivado);
-        }
+        recargarCombos(vista.comboCreadorLibre, vista.comboCreadorPrivado, modelo.obtenerCreadoresCombo());
     }
 
     private void cargarCombosLicencias() {
-        Object prevLibre = vista.comboLicenciaLibre.getSelectedItem();
-        Object prevPrivado = vista.comboLicenciaPrivado.getSelectedItem();
+        recargarCombos(vista.comboLicenciaLibre, vista.comboLicenciaPrivado, modelo.obtenerLicenciasCombo());
+    }
 
-        vista.comboLicenciaLibre.removeAllItems();
-        vista.comboLicenciaPrivado.removeAllItems();
+    private void recargarCombos(JComboBox comboLibre, JComboBox comboPrivado, java.util.List<String> items) {
+        Object prevLibre = comboLibre.getSelectedItem();
+        Object prevPrivado = comboPrivado.getSelectedItem();
 
-        for (String item : modelo.obtenerLicenciasCombo()) {
-            vista.comboLicenciaLibre.addItem(item);
-            vista.comboLicenciaPrivado.addItem(item);
+        comboLibre.removeAllItems();
+        comboPrivado.removeAllItems();
+
+        for (String item : items) {
+            comboLibre.addItem(item);
+            comboPrivado.addItem(item);
         }
 
         if (prevLibre != null) {
-            vista.comboLicenciaLibre.setSelectedItem(prevLibre);
+            comboLibre.setSelectedItem(prevLibre);
         }
         if (prevPrivado != null) {
-            vista.comboLicenciaPrivado.setSelectedItem(prevPrivado);
+            comboPrivado.setSelectedItem(prevPrivado);
         }
+    }
+    private void ejecutarBusqueda() {
+        SearchDialog dialog = vista.searchDialog;
+        String texto = dialog.txtBusqueda.getText().trim();
+
+        ResultSet rs = null;
+        if (dialog.btnBuscarCreador.isSelected()) {
+            rs = modelo.buscarCreadores(texto);
+        } else if (dialog.btnBuscarLicencia.isSelected()) {
+            rs = modelo.buscarLicencias(texto);
+        } else if (dialog.btnBuscarLibre.isSelected()) {
+            rs = modelo.buscarSoftwareLibre(texto);
+        } else if (dialog.btnBuscarPrivado.isSelected()) {
+            rs = modelo.buscarSoftwarePrivado(texto);
+        }
+
+        if (rs == null) {
+            Util.showErrorAlert("No se pudo ejecutar la búsqueda");
+            return;
+        }
+
+        try (ResultSet resultado = rs) {
+            dialog.table1.setModel(modelo.construirModeloTabla(resultado));
+            if (dialog.table1.getRowCount() == 0) {
+                Util.showErrorAlert("No se encontraron resultados para: " + texto);
+            }
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            Util.showErrorAlert("Error al leer los resultados de búsqueda");
+        }
+    }
+
+    @Override
+    public void windowClosing(WindowEvent e) {
+        salir();
     }
 
     @Override
     public void valueChanged(ListSelectionEvent e) {
         // La selección de cada tabla se gestiona en configurarSeleccion*()
-    }
-
-    @Override
-    public void windowClosing(WindowEvent e) {
-        System.exit(0);
     }
 
     @Override

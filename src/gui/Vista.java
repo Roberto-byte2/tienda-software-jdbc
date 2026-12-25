@@ -2,117 +2,202 @@ package gui;
 
 import base.enums.*;
 import com.github.lgooddatepicker.components.DatePicker;
-import util.Util;
 
 import javax.swing.*;
-import javax.swing.border.Border;
-import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.net.URL;
-import java.util.HashSet;
-import java.util.Set;
 
-public class Vista extends JFrame{
+/**
+ * Ventana principal de la interfaz Swing de {@code PracticaUD2RobertoTorroba}.
+ *
+ * <p>Organiza la gestión del catálogo en pestañas (creadores, licencias,
+ * software libre y software privativo), expone los controles y modelos de tabla
+ * a {@link Controlador}, integra selectores {@link DatePicker} de
+ * {@code LGoodDatePicker} y coordina los diálogos {@link OptionDialog} y
+ * {@link SearchDialog}.</p>
+ */
+public class Vista extends JFrame {
+    /** Panel raíz vinculado al formulario Swing. */
     private JPanel panel1;
+    /** Contenedor de pestañas para las entidades del catálogo. */
     private JTabbedPane tabbedPanel1;
+    /** Título base de la ventana principal. */
     private static final String TITULO_FRAME = "Tienda de Software";
 
     // Creador
+    /** Panel de la pestaña de creadores. */
     private JPanel JpanelCreadores;
+    /** Campo para el nombre del creador. */
     JTextField txtNombreCreador;
+    /** Campo para la descripción del creador. */
     JTextField txtDescripcionCreador;
+    /** Campo para el país de origen del creador. */
     JTextField txtPaisCreador;
+    /** Selector de fecha de fundación del creador. */
     DatePicker fechaFundacionCreador;
+    /** Tabla de registros de creadores. */
     JTable creadoresTabla;
+    /** Botón para añadir un creador. */
     JButton btnAnadirCreador;
+    /** Botón para modificar el creador seleccionado. */
     JButton btnModificarCreador;
+    /** Botón para eliminar el creador seleccionado. */
     JButton btnEliminarCreador;
+    /** Botón para limpiar los campos del formulario de creadores. */
     JButton btnLimpiarCreador;
 
     // Licencia
+    /** Panel de la pestaña de licencias. */
     private JPanel JpanelLicencias;
+    /** Campo para el nombre de la licencia. */
     JTextField txtNombreLicencia;
+    /** Área de texto para la descripción de la licencia. */
     JTextArea txtDescripcionLicencia;
+    /** Desplegable de tipos de licencia poblado desde {@link TipoLicencia}. */
     JComboBox comboTipoLicencia;
+    /** Selector de fecha de creación de la licencia. */
     DatePicker fechaCreacionLicencia;
+    /** Tabla de registros de licencias. */
     JTable licenciasTabla;
+    /** Botón para añadir una licencia. */
     JButton btnAnadirLicencia;
+    /** Botón para modificar la licencia seleccionada. */
     JButton btnModificarLicencia;
+    /** Botón para eliminar la licencia seleccionada. */
     JButton btnEliminarLicencia;
+    /** Botón para limpiar los campos del formulario de licencias. */
     JButton btnLimpiarLicencias;
 
     // Libre
+    /** Panel de la pestaña de software libre. */
     private JPanel JpanelLibre;
+    /** Campo para el nombre del programa libre. */
     JTextField txtNombreLibre;
+    /** Área de texto para la descripción del programa libre. */
     JTextArea txtDescripcionLibre;
+    /** Desplegable de creadores disponibles para software libre. */
     JComboBox comboCreadorLibre;
+    /** Desplegable de licencias disponibles para software libre. */
     JComboBox comboLicenciaLibre;
+    /** Desplegable de sistemas operativos para software libre. */
     JComboBox comboSistemaOperativoLibre;
+    /** Desplegable de categorías para software libre. */
     JComboBox comboTipoProductoLibre;
+    /** Selector de fecha de publicación del software libre. */
     DatePicker fechaPublicacionLibre;
+    /** Tabla de registros de software libre. */
     JTable softwareLibreTabla;
+    /** Botón para añadir un registro de software libre. */
     JButton btnAnadirLibre;
+    /** Botón para modificar el registro de software libre seleccionado. */
     JButton btnModificarLibre;
+    /** Botón para eliminar el registro de software libre seleccionado. */
     JButton btnEliminarLibre;
+    /** Botón para limpiar los campos de software libre. */
     JButton btnLimpiarLibre;
 
     // Privado
+    /** Panel de la pestaña de software privativo. */
     private JPanel JpanelPrivado;
+    /** Campo para el nombre del programa privativo. */
     JTextField txtNombrePrivado;
+    /** Área de texto para la descripción del programa privativo. */
     JTextArea txtDescripcionPrivado;
+    /** Desplegable de creadores disponibles para software privativo. */
     JComboBox comboCreadorPrivado;
+    /** Desplegable de licencias disponibles para software privativo. */
     JComboBox comboLicenciaPrivado;
+    /** Campo para el precio del software privativo. */
     JTextField txtPrecioPrivado;
+    /** Desplegable de requisitos de RAM para software privativo. */
     JComboBox comboRamPrivado;
+    /** Desplegable de procesadores para software privativo. */
     JComboBox comboProcesadorPrivado;
+    /** Desplegable de categorías para software privativo. */
     JComboBox comboTipoProductoPrivado;
+    /** Desplegable de sistemas operativos para software privativo. */
     JComboBox comboSistemaOperativoPrivado;
+    /** Selector de fecha de publicación del software privativo. */
     DatePicker fechaPublicacionPrivado;
+    /** Tabla de registros de software privativo. */
     JTable softwarePrivadoTabla;
+    /** Botón para añadir un registro de software privativo. */
     JButton btnAnadirPrivado;
+    /** Botón para modificar el registro de software privativo seleccionado. */
     JButton btnModificarPrivado;
+    /** Botón para eliminar el registro de software privativo seleccionado. */
     JButton btnEliminarPrivado;
+    /** Botón para limpiar los campos de software privativo. */
     JButton btnLimpiarPrivado;
+    /** Contenedor de botones de creadores. */
     private JPanel panelbtnCreadores;
+    /** Contenedor de botones de licencias. */
     private JPanel btnLicencia;
+    /** Contenedor de botones de software libre. */
     private JPanel btmLibre;
+    /** Contenedor de botones de software privativo. */
     private JPanel btnPrivado;
+    /** ScrollPane de la tabla de licencias. */
     private JScrollPane jsLicencias;
+    /** ScrollPane de la tabla de software libre. */
     private JScrollPane jsLibre;
+    /** ScrollPane de la tabla de software privativo. */
     private JScrollPane jsPrivado;
 
-
-    //busqueda
+    // búsqueda
+    /** Etiqueta de estado de conexión o mensajes de la barra inferior. */
     JLabel etiquetaEstado;
 
-    //table model
+    // table model
+    /** Modelo de tabla no editable para creadores. */
     DefaultTableModel dtmCreadores;
+    /** Modelo de tabla no editable para licencias. */
     DefaultTableModel dtmLicencias;
+    /** Modelo de tabla no editable para software libre. */
     DefaultTableModel dtmSoftwareLibre;
+    /** Modelo de tabla no editable para software privativo. */
     DefaultTableModel dtmSoftwarePrivado;
 
-    //menu
+    // menú
+    /** Opción de menú para abrir la configuración de conexión. */
     JMenuItem itemOpciones;
+    /** Opción de menú para cerrar la sesión actual de base de datos. */
     JMenuItem itemDesconectar;
+    /** Opción de menú para abrir el diálogo de búsqueda. */
     JMenuItem itemBuscar;
+    /** Opción de menú para mostrar el diálogo «Acerca de». */
     JMenuItem itemSobre;
+    /** Opción de menú para salir de la aplicación. */
     JMenuItem itemSalir;
 
+    /** Diálogo modal de configuración de base de datos. */
     OptionDialog optionDialog;
+    /** Diálogo modal de búsqueda avanzada. */
     SearchDialog searchDialog;
 
-    //cuadro dialogo
+    // cuadro de diálogo
+    /** Diálogo modal previo a la apertura de opciones para validar contraseña. */
     JDialog adminPasswordDialog;
+    /** Botón que confirma la contraseña de administración. */
     JButton btnValidate;
+    /** Campo de contraseña para desbloquear opciones. */
     JPasswordField adminPassword;
 
+    /**
+     * Construye la ventana principal e inicializa su estructura Swing.
+     */
     public Vista() {
         super(TITULO_FRAME);
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         initFrame();
     }
+
+    /**
+     * Configura el contenedor principal, áreas de texto, diálogos, menú,
+     * modelos de tabla, combos de enumeraciones, estilos visuales y visibilidad.
+     */
     public void initFrame() {
         URL iconUrl = getClass().getResource("/img/logo.png");
         if (iconUrl != null) {
@@ -171,30 +256,37 @@ public class Vista extends JFrame{
         this.setVisible(true);
     }
 
+    /**
+     * Instancia y personaliza los componentes {@link DatePicker} creados desde
+     * el diseñador de formularios de IntelliJ IDEA.
+     */
     private void createUIComponents() {
-        fechaCreacionLicencia =new DatePicker();
+        fechaCreacionLicencia = new DatePicker();
         fechaCreacionLicencia.getComponentToggleCalendarButton()
                 .setIcon(new ImageIcon(getClass().getResource("/img/calendario.png")));
         fechaCreacionLicencia.getComponentToggleCalendarButton()
                 .setText("");
-        fechaFundacionCreador =new DatePicker();
+        fechaFundacionCreador = new DatePicker();
         fechaFundacionCreador.getComponentToggleCalendarButton()
                 .setIcon(new ImageIcon(getClass().getResource("/img/calendario.png")));
         fechaFundacionCreador.getComponentToggleCalendarButton()
                 .setText("");
-        fechaPublicacionLibre =new DatePicker();
+        fechaPublicacionLibre = new DatePicker();
         fechaPublicacionLibre.getComponentToggleCalendarButton()
                 .setIcon(new ImageIcon(getClass().getResource("/img/calendario.png")));
         fechaPublicacionLibre.getComponentToggleCalendarButton()
                 .setText("");
-        fechaPublicacionPrivado =new DatePicker();
+        fechaPublicacionPrivado = new DatePicker();
         fechaPublicacionPrivado.getComponentToggleCalendarButton()
                 .setIcon(new ImageIcon(getClass().getResource("/img/calendario.png")));
         fechaPublicacionPrivado.getComponentToggleCalendarButton()
                 .setText("");
-
     }
 
+    /**
+     * Construye la barra de menú principal y asigna los comandos de acción
+     * consumidos por {@link Controlador}.
+     */
     private void setMenu() {
         JMenuBar mbBar = new JMenuBar();
         JMenu menu = new JMenu("Archivo");
@@ -218,21 +310,29 @@ public class Vista extends JFrame{
         this.setJMenuBar(mbBar);
     }
 
+    /**
+     * Inicializa el diálogo modal de validación de contraseña previo a la
+     * apertura de las opciones de administración.
+     */
     private void setAdminDialog() {
-        btnValidate =  new JButton("Validar");
+        btnValidate = new JButton("Validar");
         btnValidate.setActionCommand("abrirOpciones");
-        adminPassword= new JPasswordField();
-        adminPassword.setPreferredSize(new Dimension(100,26));
-        Object[] options = new Object[] {adminPassword,btnValidate};
+        adminPassword = new JPasswordField();
+        adminPassword.setPreferredSize(new Dimension(100, 26));
+        Object[] options = new Object[]{adminPassword, btnValidate};
         JOptionPane jop = new JOptionPane("Introduce la contraseña",
-                JOptionPane.WARNING_MESSAGE,JOptionPane.YES_NO_OPTION,null,options);
-        adminPasswordDialog = new JDialog(this,"Opciones",true);
+                JOptionPane.WARNING_MESSAGE, JOptionPane.YES_NO_OPTION, null, options);
+        adminPasswordDialog = new JDialog(this, "Opciones", true);
         adminPasswordDialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         adminPasswordDialog.setContentPane(jop);
         adminPasswordDialog.pack();
         adminPasswordDialog.setLocationRelativeTo(this);
     }
 
+    /**
+     * Configura los {@link DefaultTableModel} no editables para cada pestaña
+     * del catálogo.
+     */
     private void setTableModels() {
         this.dtmCreadores = new DefaultTableModel(
                 new Object[]{"ID", "Nombre", "Descripción", "País", "Fecha fundación"}, 0) {
@@ -271,6 +371,10 @@ public class Vista extends JFrame{
         this.softwarePrivadoTabla.setModel(dtmSoftwarePrivado);
     }
 
+    /**
+     * Rellena los desplegables de los formularios con los valores de las
+     * enumeraciones de {@code base.enums} y deja la selección vacía.
+     */
     private void setEnumComboBox() {
         for (TipoLicencia constant : TipoLicencia.values()) {
             comboTipoLicencia.addItem(constant.getValor());
@@ -301,9 +405,21 @@ public class Vista extends JFrame{
         }
         comboProcesadorPrivado.setSelectedIndex(-1);
     }
+
+    /**
+     * Aplica el estilo azul corporativo a un botón delegando en
+     * {@link util.Util#estilizarBotonAzul(JButton)}.
+     *
+     * @param boton botón a estilizar
+     */
     private void personalizarBoton(JButton boton) {
-      util.Util.estilizarBotonAzul(boton);
+        util.Util.estilizarBotonAzul(boton);
     }
+
+    /**
+     * Aplica la estética general de barra de menú, pestañas y cabeceras de
+     * tabla.
+     */
     private void aplicarEstilos() {
         Color azul = new Color(55, 85, 115);
         Color blanco = Color.WHITE;
@@ -316,9 +432,15 @@ public class Vista extends JFrame{
 
         estilizarPestanas(tabbedPanel1);
         estilizarTablas(azul, blanco);
-
     }
 
+    /**
+     * Sustituye las cabeceras de las pestañas por etiquetas centradas con
+     * padding y fuerza el repintado al cambiar de pestaña.
+     *
+     * @param tabs componente de pestañas a estilizar; si es {@code null}, no
+     *             hace nada
+     */
     private void estilizarPestanas(JTabbedPane tabs) {
         if (tabs == null) {
             return;
@@ -335,6 +457,14 @@ public class Vista extends JFrame{
         tabs.addChangeListener(e -> tabs.repaint());
         tabs.repaint();
     }
+
+    /**
+     * Configura las cabeceras de las tablas del catálogo con fondo azul, texto
+     * blanco en negrita y reordenación deshabilitada.
+     *
+     * @param azul   color de fondo de las cabeceras
+     * @param blanco color de texto de las cabeceras
+     */
     private void estilizarTablas(Color azul, Color blanco) {
         JTable[] tablas = {
                 creadoresTabla, licenciasTabla, softwareLibreTabla, softwarePrivadoTabla
@@ -373,6 +503,4 @@ public class Vista extends JFrame{
             header.repaint();
         }
     }
-
-
 }

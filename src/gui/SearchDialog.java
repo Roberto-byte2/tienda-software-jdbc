@@ -5,23 +5,52 @@ import util.Util;
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Diálogo modal de búsqueda y filtrado de registros en la interfaz Swing de
+ * {@code PracticaUD2RobertoTorroba}.
+ *
+ * <p>Agrupa los criterios de consulta mediante un {@link ButtonGroup}
+ * (creador, licencia, software libre o software privativo) y expone el campo
+ * de texto, el botón de acción y la tabla de resultados para que
+ * {@link Controlador} ejecute la consulta sobre {@link Modelo}.</p>
+ */
 public class SearchDialog extends JDialog {
+    /** Panel raíz diseñado en el formulario Swing. */
     private JPanel panel1;
+    /** Campo de texto donde se introduce el término de búsqueda. */
     JTextField txtBusqueda;
+    /** Opción de búsqueda por creador o desarrollador. */
     JRadioButton btnBuscarCreador;
+    /** Opción de búsqueda por licencia. */
     JRadioButton btnBuscarLicencia;
+    /** Opción de búsqueda restringida a software libre. */
     JRadioButton btnBuscarLibre;
+    /** Opción de búsqueda restringida a software privativo. */
     JRadioButton btnBuscarPrivado;
+    /** Botón que dispara la búsqueda y actúa como botón por defecto del diálogo. */
     public JButton btnBuscar;
+    /** Tabla en la que se muestran las coincidencias devueltas. */
     JTable table1;
+    /** Agrupación de radio buttons para garantizar exclusión mutua en el filtro. */
     private ButtonGroup grupoBusqueda;
+    /** Ventana propietaria usada para centrar el diálogo. */
     private Frame owner;
 
+    /**
+     * Construye el diálogo modal de búsqueda asociado a la ventana principal.
+     *
+     * @param owner ventana padre que bloquea el diálogo mientras está abierto
+     */
     public SearchDialog(Frame owner) {
         super(owner, "Buscar", true);
         this.owner = owner;
         initDialog();
     }
+
+    /**
+     * Inicializa el panel raíz (con respaldo si falta el enlace del formulario),
+     * el grupo de criterios, el estilo del botón principal y el tamaño mínimo.
+     */
     private void initDialog() {
         if (panel1 == null) {
             panel1 = new JPanel(new BorderLayout());

@@ -330,44 +330,16 @@ public class Vista extends JFrame {
     }
 
     /**
-     * Configura los {@link DefaultTableModel} no editables para cada pestaña
-     * del catálogo.
+     * Configura los {@link DefaultTableModel} para cada pestaña del catálogo.
      */
-    private void setTableModels() {
-        this.dtmCreadores = new DefaultTableModel(
-                new Object[]{"ID", "Nombre", "Descripción", "País", "Fecha fundación"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+    private void setTableModels(){
+        this.dtmCreadores = new DefaultTableModel();
         this.creadoresTabla.setModel(dtmCreadores);
-
-        this.dtmLicencias = new DefaultTableModel(
-                new Object[]{"ID", "Nombre", "Descripción", "Tipo licencia", "Fecha creación"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        this.dtmLicencias = new DefaultTableModel();
         this.licenciasTabla.setModel(dtmLicencias);
-
-        this.dtmSoftwareLibre = new DefaultTableModel(
-                new Object[]{"ID", "Nombre", "Descripción", "Creador", "Licencia", "SO", "Tipo producto", "Fecha publicación"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        this.dtmSoftwareLibre = new DefaultTableModel();
         this.softwareLibreTabla.setModel(dtmSoftwareLibre);
-
-        this.dtmSoftwarePrivado = new DefaultTableModel(
-                new Object[]{"ID", "Nombre", "Descripción", "Creador", "Licencia", "Precio", "RAM", "Procesador", "Tipo producto", "SO", "Fecha publicación"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        this.dtmSoftwarePrivado = new DefaultTableModel();
         this.softwarePrivadoTabla.setModel(dtmSoftwarePrivado);
     }
 
@@ -445,7 +417,6 @@ public class Vista extends JFrame {
         if (tabs == null) {
             return;
         }
-
         for (int i = 0; i < tabs.getTabCount(); i++) {
             String titulo = tabs.getTitleAt(i);
             JLabel lbl = new JLabel(titulo, SwingConstants.CENTER) {};
@@ -453,8 +424,6 @@ public class Vista extends JFrame {
             lbl.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
             tabs.setTabComponentAt(i, lbl);
         }
-
-        tabs.addChangeListener(e -> tabs.repaint());
         tabs.repaint();
     }
 
@@ -467,7 +436,7 @@ public class Vista extends JFrame {
      */
     private void estilizarTablas(Color azul, Color blanco) {
         JTable[] tablas = {
-                creadoresTabla, licenciasTabla, softwareLibreTabla, softwarePrivadoTabla
+                creadoresTabla, licenciasTabla, softwareLibreTabla, softwarePrivadoTabla, searchDialog.table1
         };
 
         for (JTable tabla : tablas) {

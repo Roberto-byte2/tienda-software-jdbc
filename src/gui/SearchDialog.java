@@ -28,9 +28,26 @@ public class SearchDialog extends JDialog {
     /** Opción de búsqueda restringida a software privativo. */
     JRadioButton btnBuscarPrivado;
     /** Botón que dispara la búsqueda y actúa como botón por defecto del diálogo. */
-    public JButton btnBuscar;
+    JButton btnBuscar;
     /** Tabla en la que se muestran las coincidencias devueltas. */
     JTable table1;
+    JPanel panelFiltrosSoftware;
+    JComboBox comboBoxBuscarCreadores;
+    JComboBox comboBoxBuscarLicencias;
+    JCheckBox windows10CheckBox;
+    JCheckBox debianCheckBox;
+    JCheckBox fedoraCheckBox;
+    JCheckBox openSUSECheckBox;
+    JCheckBox windows11CheckBox;
+    JCheckBox ubuntuCheckBox;
+    JCheckBox redHatCheckBox;
+    JCheckBox freeBSDCheckBox;
+    JCheckBox macOSCheckBox;
+    JCheckBox linuxMintCheckBox;
+    JCheckBox archCheckBox;
+    JCheckBox linuxGerCheckBox;
+    JCheckBox windowsSerCheckBox;
+    JCheckBox multiplataformaCheckBox;
     /** Agrupación de radio buttons para garantizar exclusión mutua en el filtro. */
     private ButtonGroup grupoBusqueda;
     /** Ventana propietaria usada para centrar el diálogo. */
@@ -56,6 +73,9 @@ public class SearchDialog extends JDialog {
             panel1 = new JPanel(new BorderLayout());
             panel1.add(new JLabel("Error: SearchDialog.form no está vinculado a panel1"), BorderLayout.CENTER);
         }
+        if (panelFiltrosSoftware != null) {
+            panelFiltrosSoftware.setVisible(false);
+        }
 
         setContentPane(panel1);
         panel1.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -77,7 +97,7 @@ public class SearchDialog extends JDialog {
 
         pack();
         setMinimumSize(new Dimension(Math.max(getWidth(), 700), Math.max(getHeight(), 400)));
-        setLocationRelativeTo(owner);
+        setLocationRelativeTo(null);
     }
 
 }

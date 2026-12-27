@@ -1,11 +1,11 @@
 package gui;
 
-import javax.swing.table.DefaultTableModel;
 import java.io.*;
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Properties;
-import java.util.Vector;
 
 /**
  * Capa de acceso a datos y persistencia del patrón MVC en
@@ -157,51 +157,7 @@ public class Modelo {
         return stringBuilder.toString();
     }
 
-    /**
-     * Construye un {@link DefaultTableModel} no editable a partir de los datos y
-     * metadatos de un {@link ResultSet}.
-     *
-     * <p>Utiliza {@code getColumnLabel(i)} para respetar los alias definidos en
-     * las consultas SQL y vuelca todas las filas devueltas en memoria.</p>
-     *
-     * @param rs conjunto de resultados JDBC a transformar; si es {@code null},
-     *           se devuelve un modelo vacío
-     * @return modelo de tabla listo para asignar a un {@code JTable}
-     * @throws SQLException si ocurre un error al leer metadatos o filas del
-     *                      {@link ResultSet}
-     */
-    public DefaultTableModel construirModeloTabla(ResultSet rs) throws SQLException {
-        DefaultTableModel modeloTabla = new DefaultTableModel() {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
 
-        if (rs == null) {
-            return modeloTabla;
-        }
-
-        ResultSetMetaData metaData = rs.getMetaData();
-        int columnCount = metaData.getColumnCount();
-
-        Vector<String> columnNames = new Vector<>(columnCount);
-        for (int i = 1; i <= columnCount; i++) {
-            columnNames.add(metaData.getColumnLabel(i));
-        }
-
-        Vector<Vector<Object>> data = new Vector<>();
-        while (rs.next()) {
-            Vector<Object> row = new Vector<>(columnCount);
-            for (int i = 1; i <= columnCount; i++) {
-                row.add(rs.getObject(i));
-            }
-            data.add(row);
-        }
-
-        modeloTabla.setDataVector(data, columnNames);
-        return modeloTabla;
-    }
 
     // ***** CREADORES *****
 
@@ -707,9 +663,10 @@ public class Modelo {
      * @return {@link ResultSet} con las coincidencias, o {@code null} si ocurre
      *         un error SQL
      */
-    ResultSet buscarSoftwareLibre(String palabra) {
+    ResultSet buscarSoftwareLibre(String palabra, Integer idCreador, Integer idLicencia, ArrayList<String> sistemasOperativos) {
         String filtro = (palabra == null) ? "" : palabra.trim();
-        String sentenciaSql ="SELECT sl.idsoftwarelibre AS 'ID', " +
+
+        String sql = "SELECT sl.idsoftwarelibre AS 'ID', " +
                 "sl.nombre AS 'Nombre', " +
                 "sl.descripcion AS 'Descripción', " +
                 "CONCAT(c.idcreador, ' - ', c.nombre) AS 'Creador', " +
@@ -720,23 +677,44 @@ public class Modelo {
                 "FROM softwarelibre AS sl " +
                 "INNER JOIN creadores AS c ON c.idcreador = sl.idcreador " +
                 "INNER JOIN licencias AS l ON l.idlicencia = sl.idlicencia " +
-                "WHERE LOWER(sl.nombre) LIKE LOWER(?) " +
+                "WHERE (LOWER(sl.nombre) LIKE LOWER(?) " +
                 "OR LOWER(c.nombre) LIKE LOWER(?) " +
-                "OR LOWER(l.nombre) LIKE LOWER(?)";
+                "OR LOWER(l.nombre) LIKE LOWER(?))";
 
-        PreparedStatement sentencia = null;
-        ResultSet resultado = null;
+        if (idCreador != null && idCreador > 0) {
+            sql += " AND sl.idcreador = ?";
+        }
+        if (idLicencia != null && idLicencia > 0) {
+            sql += " AND sl.idlicencia = ?";
+        }
+        if (sistemasOperativos != null && !sistemasOperativos.isEmpty()) {
+            sql += " AND sl.sistemaoperativo IN (" + String.join(",", Collections.nCopies(sistemasOperativos.size(), "?")) + ")";
+        }
+
         try {
-            sentencia = conexion.prepareStatement(sentenciaSql);
+            PreparedStatement sentencia = conexion.prepareStatement(sql);
+            int idx = 1;
             String patron = "%" + filtro + "%";
-            sentencia.setString(1, patron);
-            sentencia.setString(2, patron);
-            sentencia.setString(3, patron);
-            resultado = sentencia.executeQuery();
+            sentencia.setString(idx++, patron);
+            sentencia.setString(idx++, patron);
+            sentencia.setString(idx++, patron);
+
+            if (idCreador != null && idCreador > 0) {
+                sentencia.setInt(idx++, idCreador);
+            }
+            if (idLicencia != null && idLicencia > 0) {
+                sentencia.setInt(idx++, idLicencia);
+            }
+            if (sistemasOperativos != null && !sistemasOperativos.isEmpty()) {
+                for (String so : sistemasOperativos) {
+                    sentencia.setString(idx++, so);
+                }
+            }
+            return sentencia.executeQuery();
         } catch (SQLException e) {
             e.printStackTrace();
+            return null;
         }
-        return resultado;
     }
 
     /**
@@ -957,8 +935,14 @@ public class Modelo {
      * @return {@link ResultSet} con las coincidencias, o {@code null} si ocurre
      *         un error SQL
      */
-    ResultSet buscarSoftwarePrivado(String palabra) {
+    ResultSet buscarSoftwarePrivado(
+            String palabra,
+            Integer idCreador,
+            Integer idLicencia,
+            ArrayList<String> sistemasOperativos) {
+
         String filtro = (palabra == null) ? "" : palabra.trim();
+
         String sentenciaSql =
                 "SELECT sp.idsoftwareprivado AS 'ID', " +
                         "sp.nombre AS 'Nombre', " +
@@ -974,23 +958,46 @@ public class Modelo {
                         "FROM softwareprivado AS sp " +
                         "INNER JOIN creadores AS c ON c.idcreador = sp.idcreador " +
                         "INNER JOIN licencias AS l ON l.idlicencia = sp.idlicencia " +
-                        "WHERE LOWER(sp.nombre) LIKE LOWER(?) " +
+                        "WHERE (LOWER(sp.nombre) LIKE LOWER(?) " +
                         "   OR LOWER(c.nombre) LIKE LOWER(?) " +
-                        "   OR LOWER(l.nombre) LIKE LOWER(?)";
+                        "   OR LOWER(l.nombre) LIKE LOWER(?))";
 
-        PreparedStatement sentencia = null;
-        ResultSet resultado = null;
+        if (idCreador != null && idCreador > 0) {
+            sentenciaSql += " AND sp.idcreador = ?";
+        }
+        if (idLicencia != null && idLicencia > 0) {
+            sentenciaSql += " AND sp.idlicencia = ?";
+        }
+        if (sistemasOperativos != null && !sistemasOperativos.isEmpty()) {
+            sentenciaSql += " AND sp.sistemaoperativo IN ("
+                    + String.join(",", Collections.nCopies(sistemasOperativos.size(), "?"))
+                    + ")";
+        }
+
         try {
-            sentencia = conexion.prepareStatement(sentenciaSql);
+            PreparedStatement sentencia = conexion.prepareStatement(sentenciaSql);
+            int idx = 1;
             String patron = "%" + filtro + "%";
-            sentencia.setString(1, patron);
-            sentencia.setString(2, patron);
-            sentencia.setString(3, patron);
-            resultado = sentencia.executeQuery();
+            sentencia.setString(idx++, patron);
+            sentencia.setString(idx++, patron);
+            sentencia.setString(idx++, patron);
+
+            if (idCreador != null && idCreador > 0) {
+                sentencia.setInt(idx++, idCreador);
+            }
+            if (idLicencia != null && idLicencia > 0) {
+                sentencia.setInt(idx++, idLicencia);
+            }
+            if (sistemasOperativos != null && !sistemasOperativos.isEmpty()) {
+                for (String so : sistemasOperativos) {
+                    sentencia.setString(idx++, so);
+                }
+            }
+            return sentencia.executeQuery();
         } catch (SQLException e) {
             e.printStackTrace();
+            return null;
         }
-        return resultado;
     }
 
     /**
@@ -1057,8 +1064,8 @@ public class Modelo {
      * @return lista ordenada de etiquetas de creadores; vacía si ocurre un
      *         error SQL
      */
-    java.util.List<String> obtenerCreadoresCombo() {
-        java.util.List<String> items = new java.util.ArrayList<>();
+    ArrayList<String> obtenerCreadoresCombo() {
+        ArrayList<String> items = new ArrayList<>();
         String sql = "SELECT idcreador, nombre FROM creadores ORDER BY idcreador";
         try (PreparedStatement ps = conexion.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -1078,8 +1085,8 @@ public class Modelo {
      * @return lista ordenada de etiquetas de licencias; vacía si ocurre un
      *         error SQL
      */
-    java.util.List<String> obtenerLicenciasCombo() {
-        java.util.List<String> items = new java.util.ArrayList<>();
+    ArrayList<String> obtenerLicenciasCombo() {
+        ArrayList<String> items = new ArrayList<>();
         String sql = "SELECT idlicencia, nombre FROM licencias ORDER BY idlicencia";
         try (PreparedStatement ps = conexion.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {

@@ -4,6 +4,7 @@ import javax.swing.table.DefaultTableModel;
 import java.io.*;
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Properties;
 import java.util.Vector;
 
@@ -157,51 +158,6 @@ public class Modelo {
         return stringBuilder.toString();
     }
 
-    /**
-     * Construye un {@link DefaultTableModel} no editable a partir de los datos y
-     * metadatos de un {@link ResultSet}.
-     *
-     * <p>Utiliza {@code getColumnLabel(i)} para respetar los alias definidos en
-     * las consultas SQL y vuelca todas las filas devueltas en memoria.</p>
-     *
-     * @param rs conjunto de resultados JDBC a transformar; si es {@code null},
-     *           se devuelve un modelo vacío
-     * @return modelo de tabla listo para asignar a un {@code JTable}
-     * @throws SQLException si ocurre un error al leer metadatos o filas del
-     *                      {@link ResultSet}
-     */
-    public DefaultTableModel construirModeloTabla(ResultSet rs) throws SQLException {
-        DefaultTableModel modeloTabla = new DefaultTableModel() {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        if (rs == null) {
-            return modeloTabla;
-        }
-
-        ResultSetMetaData metaData = rs.getMetaData();
-        int columnCount = metaData.getColumnCount();
-
-        Vector<String> columnNames = new Vector<>(columnCount);
-        for (int i = 1; i <= columnCount; i++) {
-            columnNames.add(metaData.getColumnLabel(i));
-        }
-
-        Vector<Vector<Object>> data = new Vector<>();
-        while (rs.next()) {
-            Vector<Object> row = new Vector<>(columnCount);
-            for (int i = 1; i <= columnCount; i++) {
-                row.add(rs.getObject(i));
-            }
-            data.add(row);
-        }
-
-        modeloTabla.setDataVector(data, columnNames);
-        return modeloTabla;
-    }
 
     // ***** CREADORES *****
 
@@ -1057,8 +1013,8 @@ public class Modelo {
      * @return lista ordenada de etiquetas de creadores; vacía si ocurre un
      *         error SQL
      */
-    java.util.List<String> obtenerCreadoresCombo() {
-        java.util.List<String> items = new java.util.ArrayList<>();
+    ArrayList<String> obtenerCreadoresCombo() {
+        ArrayList<String> items = new ArrayList<>();
         String sql = "SELECT idcreador, nombre FROM creadores ORDER BY idcreador";
         try (PreparedStatement ps = conexion.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -1078,8 +1034,8 @@ public class Modelo {
      * @return lista ordenada de etiquetas de licencias; vacía si ocurre un
      *         error SQL
      */
-    java.util.List<String> obtenerLicenciasCombo() {
-        java.util.List<String> items = new java.util.ArrayList<>();
+    ArrayList<String> obtenerLicenciasCombo() {
+        ArrayList<String> items = new ArrayList<>();
         String sql = "SELECT idlicencia, nombre FROM licencias ORDER BY idlicencia";
         try (PreparedStatement ps = conexion.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {

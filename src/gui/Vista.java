@@ -333,41 +333,14 @@ public class Vista extends JFrame {
      * Configura los {@link DefaultTableModel} no editables para cada pestaña
      * del catálogo.
      */
-    private void setTableModels() {
-        this.dtmCreadores = new DefaultTableModel(
-                new Object[]{"ID", "Nombre", "Descripción", "País", "Fecha fundación"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+    private void setTableModels(){
+        this.dtmCreadores = new DefaultTableModel();
         this.creadoresTabla.setModel(dtmCreadores);
-
-        this.dtmLicencias = new DefaultTableModel(
-                new Object[]{"ID", "Nombre", "Descripción", "Tipo licencia", "Fecha creación"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        this.dtmLicencias = new DefaultTableModel();
         this.licenciasTabla.setModel(dtmLicencias);
-
-        this.dtmSoftwareLibre = new DefaultTableModel(
-                new Object[]{"ID", "Nombre", "Descripción", "Creador", "Licencia", "SO", "Tipo producto", "Fecha publicación"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        this.dtmSoftwareLibre = new DefaultTableModel();
         this.softwareLibreTabla.setModel(dtmSoftwareLibre);
-
-        this.dtmSoftwarePrivado = new DefaultTableModel(
-                new Object[]{"ID", "Nombre", "Descripción", "Creador", "Licencia", "Precio", "RAM", "Procesador", "Tipo producto", "SO", "Fecha publicación"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        this.dtmSoftwarePrivado = new DefaultTableModel();
         this.softwarePrivadoTabla.setModel(dtmSoftwarePrivado);
     }
 
@@ -467,7 +440,7 @@ public class Vista extends JFrame {
      */
     private void estilizarTablas(Color azul, Color blanco) {
         JTable[] tablas = {
-                creadoresTabla, licenciasTabla, softwareLibreTabla, softwarePrivadoTabla
+                creadoresTabla, licenciasTabla, softwareLibreTabla, softwarePrivadoTabla, searchDialog.table1
         };
 
         for (JTable tabla : tablas) {

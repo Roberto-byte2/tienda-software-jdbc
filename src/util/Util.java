@@ -120,12 +120,12 @@ public class Util {
         }
         boton.setContentAreaFilled(true);
         boton.setOpaque(true);
-        boton.setBackground(new java.awt.Color(55, 85, 115));
-        boton.setForeground(java.awt.Color.WHITE);
+        boton.setBackground(new Color(55, 85, 115));
+        boton.setForeground(Color.WHITE);
         boton.setFocusPainted(false);
         boton.setBorderPainted(false);
-        boton.setMargin(new java.awt.Insets(8, 15, 8, 15));
-        boton.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        boton.setMargin(new Insets(8, 15, 8, 15));
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
     }
 
     /**
@@ -135,7 +135,7 @@ public class Util {
      * @param parent componente de referencia para posicionar el diálogo; puede
      *               ser {@code null}
      */
-    public static void mostrarAcercaDe(java.awt.Component parent) {
+    public static void mostrarAcercaDe(Component parent) {
         JButton btnAceptar = new JButton("Aceptar");
         estilizarBotonAzul(btnAceptar);
 

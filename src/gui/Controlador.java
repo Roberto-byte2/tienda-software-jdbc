@@ -5,14 +5,17 @@ import util.Util;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import javax.swing.table.DefaultTableModel;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.sql.Date;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Vector;
 
 /**
  * Controlador principal del patrón MVC en {@code PracticaUD2RobertoTorroba}.
@@ -87,6 +90,10 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         vista.searchDialog.btnBuscar.setActionCommand("Buscar");
         vista.searchDialog.btnBuscar.addActionListener(this);
         vista.searchDialog.getRootPane().setDefaultButton(vista.searchDialog.btnBuscar);
+        vista.searchDialog.btnBuscarCreador.addActionListener(this);
+        vista.searchDialog.btnBuscarLicencia.addActionListener(this);
+        vista.searchDialog.btnBuscarLibre.addActionListener(this);
+        vista.searchDialog.btnBuscarPrivado.addActionListener(this);
     }
 
     /**
@@ -209,6 +216,17 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                 modificarPrivado();
                 break;
 
+
+            case "buscarCreador":
+            case "buscarLicencia":
+                cambioBuscar();
+                break;
+
+            case "buscarLibre":
+            case "buscarPrivado":
+                cambioBuscar();
+                break;
+
             default:
                 break;
         }
@@ -312,7 +330,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
             vista.txtNombreCreador.setText(String.valueOf(vista.creadoresTabla.getValueAt(row, 1)));
             vista.txtDescripcionCreador.setText(String.valueOf(vista.creadoresTabla.getValueAt(row, 2)));
             vista.txtPaisCreador.setText(String.valueOf(vista.creadoresTabla.getValueAt(row, 3)));
-            vista.fechaFundacionCreador.setDate(aLocalDate(vista.creadoresTabla.getValueAt(row, 4)));
+            vista.fechaFundacionCreador.setDate((Date.valueOf(String.valueOf(vista.creadoresTabla.getValueAt(row, 4)))).toLocalDate());
         });
     }
 
@@ -333,7 +351,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     private void refrescarCreadores() {
         refrescar = true;
         try (ResultSet rs = modelo.consultarCreadores()) {
-            vista.creadoresTabla.setModel(modelo.construirModeloTabla(rs));
+            vista.creadoresTabla.setModel(construirModeloTabla(rs));
             cargarCombosCreadores();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -449,7 +467,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
             vista.txtNombreLicencia.setText(String.valueOf(vista.licenciasTabla.getValueAt(row, 1)));
             vista.txtDescripcionLicencia.setText(String.valueOf(vista.licenciasTabla.getValueAt(row, 2)));
             vista.comboTipoLicencia.setSelectedItem(String.valueOf(vista.licenciasTabla.getValueAt(row, 3)));
-            vista.fechaCreacionLicencia.setDate(aLocalDate(vista.licenciasTabla.getValueAt(row, 4)));
+            vista.fechaCreacionLicencia.setDate((Date.valueOf(String.valueOf(vista.licenciasTabla.getValueAt(row, 4)))).toLocalDate());
         });
     }
 
@@ -471,7 +489,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     private void refrescarLicencias() {
         refrescar = true;
         try (ResultSet rs = modelo.consultarLicencias()) {
-            vista.licenciasTabla.setModel(modelo.construirModeloTabla(rs));
+            vista.licenciasTabla.setModel(construirModeloTabla(rs));
             cargarCombosLicencias();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -608,7 +626,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
             vista.comboLicenciaLibre.setSelectedItem(String.valueOf(vista.softwareLibreTabla.getValueAt(row, 4)));
             vista.comboSistemaOperativoLibre.setSelectedItem(String.valueOf(vista.softwareLibreTabla.getValueAt(row, 5)));
             vista.comboTipoProductoLibre.setSelectedItem(String.valueOf(vista.softwareLibreTabla.getValueAt(row, 6)));
-            vista.fechaPublicacionLibre.setDate(aLocalDate(vista.softwareLibreTabla.getValueAt(row, 7)));
+            vista.fechaPublicacionLibre.setDate((Date.valueOf(String.valueOf(vista.softwareLibreTabla.getValueAt(row, 7)))).toLocalDate());
         });
     }
 
@@ -633,7 +651,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     private void refrescarLibre() {
         refrescar = true;
         try (ResultSet rs = modelo.consultarSoftwareLibre()) {
-            vista.softwareLibreTabla.setModel(modelo.construirModeloTabla(rs));
+            vista.softwareLibreTabla.setModel(construirModeloTabla(rs));
         } catch (SQLException e) {
             e.printStackTrace();
         } finally {
@@ -791,7 +809,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
             vista.comboProcesadorPrivado.setSelectedItem(String.valueOf(vista.softwarePrivadoTabla.getValueAt(row, 7)));
             vista.comboTipoProductoPrivado.setSelectedItem(String.valueOf(vista.softwarePrivadoTabla.getValueAt(row, 8)));
             vista.comboSistemaOperativoPrivado.setSelectedItem(String.valueOf(vista.softwarePrivadoTabla.getValueAt(row, 9)));
-            vista.fechaPublicacionPrivado.setDate(aLocalDate(vista.softwarePrivadoTabla.getValueAt(row, 10)));
+            vista.fechaPublicacionPrivado.setDate((Date.valueOf(String.valueOf(vista.softwarePrivadoTabla.getValueAt(row, 10)))).toLocalDate());
         });
     }
 
@@ -819,7 +837,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     private void refrescarPrivado() {
         refrescar = true;
         try (ResultSet rs = modelo.consultarSoftwarePrivado()) {
-            vista.softwarePrivadoTabla.setModel(modelo.construirModeloTabla(rs));
+            vista.softwarePrivadoTabla.setModel(construirModeloTabla(rs));
         } catch (SQLException e) {
             e.printStackTrace();
         } finally {
@@ -950,7 +968,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
      * @param comboPrivado desplegable de software privativo
      * @param items        nueva lista de etiquetas formateadas
      */
-    private void recargarCombos(JComboBox comboLibre, JComboBox comboPrivado, java.util.List<String> items) {
+    private void recargarCombos(JComboBox comboLibre, JComboBox comboPrivado, ArrayList<String> items) {
         Object prevLibre = comboLibre.getSelectedItem();
         Object prevPrivado = comboPrivado.getSelectedItem();
 
@@ -978,7 +996,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
      * criterio por creador) y lo muestra centrado respecto a {@link Vista}.
      */
     private void abrirBusqueda() {
-        vista.searchDialog.table1.setModel(new javax.swing.table.DefaultTableModel());
+        vista.searchDialog.table1.setModel(new DefaultTableModel());
         vista.searchDialog.txtBusqueda.setText("");
         vista.searchDialog.btnBuscarCreador.setSelected(true);
         vista.searchDialog.setLocationRelativeTo(vista);
@@ -1011,7 +1029,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         }
 
         try (ResultSet resultado = rs) {
-            dialog.table1.setModel(modelo.construirModeloTabla(resultado));
+            dialog.table1.setModel(construirModeloTabla(resultado));
             if (dialog.table1.getRowCount() == 0) {
                 Util.showErrorAlert("No se encontraron resultados para:  " + texto);
             }
@@ -1023,6 +1041,47 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
 
     // ***** OTROS METODOS *****
 
+
+    /**
+     * Construye un {@link DefaultTableModel} no editable a partir de los datos y
+     * metadatos de un {@link ResultSet}.
+     *
+     * <p>Utiliza {@code getColumnLabel(i)} para respetar los alias definidos en
+     * las consultas SQL y vuelca todas las filas devueltas en memoria.</p>
+     *
+     * @param rs conjunto de resultados JDBC a transformar; si es {@code null},
+     *           se devuelve un modelo vacío
+     * @return modelo de tabla listo para asignar a un {@code JTable}
+     * @throws SQLException si ocurre un error al leer metadatos o filas del
+     *                      {@link ResultSet}
+     */
+    public DefaultTableModel construirModeloTabla(ResultSet rs) throws SQLException {
+        DefaultTableModel modeloTabla = new DefaultTableModel();
+
+        if (rs == null) {
+            return modeloTabla;
+        }
+
+        ResultSetMetaData metaData = rs.getMetaData();
+        int columnCount = metaData.getColumnCount();
+
+        Vector<String> columnNames = new Vector<>(columnCount);
+        for (int i = 1; i <= columnCount; i++) {
+            columnNames.add(metaData.getColumnLabel(i));
+        }
+
+        Vector<Vector<Object>> data = new Vector<>();
+        while (rs.next()) {
+            Vector<Object> row = new Vector<>(columnCount);
+            for (int i = 1; i <= columnCount; i++) {
+                row.add(rs.getObject(i));
+            }
+            data.add(row);
+        }
+
+        modeloTabla.setDataVector(data, columnNames);
+        return modeloTabla;
+    }
     /**
      * Refresca de forma secuencial las cuatro tablas del catálogo (creadores,
      * licencias, software libre y software privativo).
@@ -1035,36 +1094,17 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     }
 
     /**
-     * Convierte un valor procedente de tabla o JDBC a {@link LocalDate}.
+     * Restablece el cuadro de texto y la tabla de resultados de {@code SearchDialog}
+     * y alterna la visibilidad del panel de filtros de software.
      *
-     * <p>Soporta {@link LocalDate}, {@link java.sql.Date},
-     * {@link java.util.Date} y cadenas ISO ({@code yyyy-MM-dd}).</p>
-     *
-     * @param valor objeto a convertir; puede ser {@code null}
-     * @return fecha equivalente o {@code null} si el valor es vacío, nulo o
-     *         {@code "null"}
+     * @param mostrarFiltrosSoftware {@code true} para mostrar los filtros de software;
+     *                               {@code false} para ocultarlos
      */
-    private LocalDate aLocalDate(Object valor) {
-        if (valor == null) {
-            return null;
-        }
-        if (valor instanceof LocalDate) {
-            return (LocalDate) valor;
-        }
-        if (valor instanceof Date) {
-            return ((Date) valor).toLocalDate();
-        }
-        if (valor instanceof java.util.Date) {
-            return ((java.util.Date) valor).toInstant()
-                    .atZone(java.time.ZoneId.systemDefault())
-                    .toLocalDate();
-        }
-        String texto = valor.toString().trim();
-        if (texto.isEmpty() || "null".equalsIgnoreCase(texto)) {
-            return null;
-        }
-        return LocalDate.parse(texto.length() >= 10 ? texto.substring(0, 10) : texto);
+    private void cambioBuscar() {
+        vista.searchDialog.txtBusqueda.setText("");
+        vista.searchDialog.table1.setModel(new DefaultTableModel());
     }
+
 
     // ***** SALIR *****
 

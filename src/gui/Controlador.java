@@ -48,11 +48,21 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         this.modelo = modelo;
         this.vista = vista;
         modelo.conectar();
+        conexion(modelo, vista);
         cargarOpciones();
         registrarListeners();
         refrescarTodo();
         iniciar();
     }
+
+    private void conexion(Modelo modelo, Vista vista) {
+        if (modelo.estaConectado()) {
+            vista.actualizarEstadoConexion(true, "Conectado");
+        } else {
+            vista.actualizarEstadoConexion(false, "Sin conexión");
+        }
+    }
+
     /**
      * Registra los oyentes de ventana, menú, diálogos y botones CRUD sobre los
      * componentes expuestos por {@link Vista}.
@@ -119,6 +129,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         switch (e.getActionCommand()) {
             case "Opciones":
                 vista.adminPasswordDialog.setVisible(true);
+                conexion(modelo,vista);
                 break;
 
             case "abrirBusqueda":
@@ -131,6 +142,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
 
             case "Desconectar":
                 modelo.desconectar();
+                conexion(modelo,vista);
                 break;
 
             case "Salir":

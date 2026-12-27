@@ -1047,4 +1047,16 @@ public class Modelo {
         }
         return items;
     }
+
+    /**
+     * Devuelve un booleano si esta conectado a la base de datos
+     * @return boolean
+     */
+    public boolean estaConectado() {
+        try {
+            return conexion != null && !conexion.isClosed() && conexion.isValid(2);
+        } catch (SQLException e) {
+            return false;
+        }
+    }
 }

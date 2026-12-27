@@ -145,6 +145,7 @@ public class Vista extends JFrame {
     private JScrollPane jsLibre;
     /** ScrollPane de la tabla de software privativo. */
     private JScrollPane jsPrivado;
+    private JLabel lblEstadoConexion;
 
     // búsqueda
     /** Etiqueta de estado de conexión o mensajes de la barra inferior. */
@@ -476,4 +477,18 @@ public class Vista extends JFrame {
             header.repaint();
         }
     }
+
+    /**
+     * Sale un indicadador si el usuario esta conectado a la base de datos o no
+     * @param conectado
+     * @param mensaje
+     */
+    public void actualizarEstadoConexion(boolean conectado, String mensaje) {
+        if (lblEstadoConexion == null) {
+            return;
+        }
+        lblEstadoConexion.setText(conectado ? "● " + mensaje : "○ " + mensaje);
+        lblEstadoConexion.setForeground(conectado ? new Color(34, 139, 34) : new Color(178, 34, 34));
+    }
+
 }

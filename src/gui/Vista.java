@@ -146,6 +146,9 @@ public class Vista extends JFrame {
     /** ScrollPane de la tabla de software privativo. */
     private JScrollPane jsPrivado;
     private JLabel lblEstadoConexion;
+    private JLabel lblEstadoConexion1;
+    private JLabel lblEstadoConexion2;
+    private JLabel lblEstadoConexion3;
 
     // búsqueda
     /** Etiqueta de estado de conexión o mensajes de la barra inferior. */
@@ -489,6 +492,12 @@ public class Vista extends JFrame {
         }
         lblEstadoConexion.setText(conectado ? "● " + mensaje : "○ " + mensaje);
         lblEstadoConexion.setForeground(conectado ? new Color(34, 139, 34) : new Color(178, 34, 34));
+        lblEstadoConexion1.setText(conectado ? "● " + mensaje : "○ " + mensaje);
+        lblEstadoConexion1.setForeground(conectado ? new Color(34, 139, 34) : new Color(178, 34, 34));
+        lblEstadoConexion2.setText(conectado ? "● " + mensaje : "○ " + mensaje);
+        lblEstadoConexion2.setForeground(conectado ? new Color(34, 139, 34) : new Color(178, 34, 34));
+        lblEstadoConexion3.setText(conectado ? "● " + mensaje : "○ " + mensaje);
+        lblEstadoConexion3.setForeground(conectado ? new Color(34, 139, 34) : new Color(178, 34, 34));
     }
 
 }

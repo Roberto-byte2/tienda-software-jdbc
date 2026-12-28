@@ -145,6 +145,11 @@ public class Vista extends JFrame {
     private JScrollPane jsLibre;
     /** ScrollPane de la tabla de software privativo. */
     private JScrollPane jsPrivado;
+    private JLabel lblEstadoConexion;
+    private JLabel lblEstadoConexion1;
+    private JLabel lblEstadoConexion2;
+    private JLabel lblEstadoConexion3;
+    private JLabel lblFecha;
 
     // búsqueda
     /** Etiqueta de estado de conexión o mensajes de la barra inferior. */
@@ -471,5 +476,24 @@ public class Vista extends JFrame {
 
             header.repaint();
         }
+    }
+    /**
+     * Sale un indicadador si el usuario esta conectado a la base de datos o no
+     * @param conectado
+     * @param mensaje
+     */
+    public void actualizarEstadoConexion(boolean conectado, String mensaje) {
+        if (lblEstadoConexion == null || lblEstadoConexion1 == null || lblEstadoConexion2 == null
+                || lblEstadoConexion3 == null ) {
+            return;
+        }
+        lblEstadoConexion.setText(conectado ? "● " + mensaje : "○ " + mensaje);
+        lblEstadoConexion.setForeground(conectado ? new Color(34, 139, 34) : new Color(178, 34, 34));
+        lblEstadoConexion1.setText(conectado ? "● " + mensaje : "○ " + mensaje);
+        lblEstadoConexion1.setForeground(conectado ? new Color(34, 139, 34) : new Color(178, 34, 34));
+        lblEstadoConexion2.setText(conectado ? "● " + mensaje : "○ " + mensaje);
+        lblEstadoConexion2.setForeground(conectado ? new Color(34, 139, 34) : new Color(178, 34, 34));
+        lblEstadoConexion3.setText(conectado ? "● " + mensaje : "○ " + mensaje);
+        lblEstadoConexion3.setForeground(conectado ? new Color(34, 139, 34) : new Color(178, 34, 34));
     }
 }

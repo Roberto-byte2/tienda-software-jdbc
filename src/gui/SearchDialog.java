@@ -97,7 +97,7 @@ public class SearchDialog extends JDialog {
 
         pack();
         setMinimumSize(new Dimension(Math.max(getWidth(), 700), Math.max(getHeight(), 400)));
-        setLocationRelativeTo(null);
+        setLocationRelativeTo(owner);
     }
 
 }

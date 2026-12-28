@@ -50,10 +50,19 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         this.modelo = modelo;
         this.vista = vista;
         modelo.conectar();
+        conexion(modelo,vista);
         cargarOpciones();
         registrarListeners();
         refrescarTodo();
         iniciar();
+    }
+
+    private void conexion(Modelo modelo, Vista vista) {
+        if (modelo.estaConectado()) {
+            vista.actualizarEstadoConexion(true, "Conectado");
+        } else {
+            vista.actualizarEstadoConexion(false, "Sin Conexión");
+        }
     }
     /**
      * Registra los oyentes de ventana, menú, diálogos y botones CRUD sobre los
@@ -122,6 +131,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         switch (e.getActionCommand()) {
             case "Opciones":
                 vista.adminPasswordDialog.setVisible(true);
+                conexion(modelo,vista);
                 break;
 
             case "abrirBusqueda":
@@ -134,6 +144,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
 
             case "Desconectar":
                 modelo.desconectar();
+                conexion(modelo,vista);
                 break;
 
             case "Salir":
@@ -170,6 +181,8 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
 
             case "refrescar":
                 refrescarTodo();
+              //  conexion(modelo,vista);
+
                 break;
 
             case "anadirCreador":
@@ -218,6 +231,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
             case "modificarPrivado":
                 modificarPrivado();
                 break;
+
             case "buscarCreador":
             case "buscarLicencia":
                 cambioBuscar(false);
@@ -1084,7 +1098,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
             rs = modelo.buscarSoftwareLibre(texto, idCreador, idLicencia, sistemasOperativos);
         } else if ( vista.searchDialog.btnBuscarPrivado.isSelected()) {
             int idCreador = extraerIdCombo( vista.searchDialog.comboBoxBuscarCreadores.getSelectedItem());
-            int idLicencia = extraerIdCombo( vista.searchDialog.comboBoxBuscarCreadores.getSelectedItem());
+            int idLicencia = extraerIdCombo( vista.searchDialog.comboBoxBuscarLicencias.getSelectedItem());
             ArrayList<String> sistemasOperativos = obtenerSistemasOperativosSeleccionados();
             rs = modelo.buscarSoftwarePrivado(texto, idCreador, idLicencia, sistemasOperativos);
         }

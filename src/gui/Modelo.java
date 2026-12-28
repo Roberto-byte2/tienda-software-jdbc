@@ -663,10 +663,10 @@ public class Modelo {
      * @return {@link ResultSet} con las coincidencias, o {@code null} si ocurre
      *         un error SQL
      */
-    ResultSet buscarSoftwareLibre(String palabra, Integer idCreador, Integer idLicencia, ArrayList<String> sistemasOperativos) {
+    ResultSet buscarSoftwareLibre(String palabra, int idCreador, int idLicencia, ArrayList<String> sistemasOperativos) {
         String filtro = (palabra == null) ? "" : palabra.trim();
 
-        String sql = "SELECT sl.idsoftwarelibre AS 'ID', " +
+        String sentenciaSql = "SELECT sl.idsoftwarelibre AS 'ID', " +
                 "sl.nombre AS 'Nombre', " +
                 "sl.descripcion AS 'Descripción', " +
                 "CONCAT(c.idcreador, ' - ', c.nombre) AS 'Creador', " +
@@ -681,28 +681,28 @@ public class Modelo {
                 "OR LOWER(c.nombre) LIKE LOWER(?) " +
                 "OR LOWER(l.nombre) LIKE LOWER(?))";
 
-        if (idCreador != null && idCreador > 0) {
-            sql += " AND sl.idcreador = ?";
+        if (idCreador > 0) {
+            sentenciaSql += " AND sl.idcreador = ?";
         }
-        if (idLicencia != null && idLicencia > 0) {
-            sql += " AND sl.idlicencia = ?";
+        if (idLicencia > 0) {
+            sentenciaSql += " AND sl.idlicencia = ?";
         }
         if (sistemasOperativos != null && !sistemasOperativos.isEmpty()) {
-            sql += " AND sl.sistemaoperativo IN (" + String.join(",", Collections.nCopies(sistemasOperativos.size(), "?")) + ")";
+            sentenciaSql += " AND sl.sistemaoperativo IN (" + String.join(",", Collections.nCopies(sistemasOperativos.size(), "?")) + ")";
         }
 
         try {
-            PreparedStatement sentencia = conexion.prepareStatement(sql);
+            PreparedStatement sentencia = conexion.prepareStatement(sentenciaSql);
             int idx = 1;
             String patron = "%" + filtro + "%";
             sentencia.setString(idx++, patron);
             sentencia.setString(idx++, patron);
             sentencia.setString(idx++, patron);
 
-            if (idCreador != null && idCreador > 0) {
+            if (idCreador > 0) {
                 sentencia.setInt(idx++, idCreador);
             }
-            if (idLicencia != null && idLicencia > 0) {
+            if (idLicencia > 0) {
                 sentencia.setInt(idx++, idLicencia);
             }
             if (sistemasOperativos != null && !sistemasOperativos.isEmpty()) {
@@ -935,10 +935,7 @@ public class Modelo {
      * @return {@link ResultSet} con las coincidencias, o {@code null} si ocurre
      *         un error SQL
      */
-    ResultSet buscarSoftwarePrivado(
-            String palabra,
-            Integer idCreador,
-            Integer idLicencia,
+    ResultSet buscarSoftwarePrivado(String palabra, int idCreador, int idLicencia,
             ArrayList<String> sistemasOperativos) {
 
         String filtro = (palabra == null) ? "" : palabra.trim();
@@ -962,10 +959,10 @@ public class Modelo {
                         "   OR LOWER(c.nombre) LIKE LOWER(?) " +
                         "   OR LOWER(l.nombre) LIKE LOWER(?))";
 
-        if (idCreador != null && idCreador > 0) {
+        if (idCreador > 0) {
             sentenciaSql += " AND sp.idcreador = ?";
         }
-        if (idLicencia != null && idLicencia > 0) {
+        if (idLicencia > 0) {
             sentenciaSql += " AND sp.idlicencia = ?";
         }
         if (sistemasOperativos != null && !sistemasOperativos.isEmpty()) {
@@ -982,10 +979,10 @@ public class Modelo {
             sentencia.setString(idx++, patron);
             sentencia.setString(idx++, patron);
 
-            if (idCreador != null && idCreador > 0) {
+            if (idCreador > 0) {
                 sentencia.setInt(idx++, idCreador);
             }
-            if (idLicencia != null && idLicencia > 0) {
+            if (idLicencia > 0) {
                 sentencia.setInt(idx++, idLicencia);
             }
             if (sistemasOperativos != null && !sistemasOperativos.isEmpty()) {
@@ -1097,5 +1094,17 @@ public class Modelo {
             e.printStackTrace();
         }
         return items;
+    }
+
+    /**
+     * Devuelve un booleano si esta conectado a la base de datos
+     * @return boolean
+     */
+    public boolean estaConectado() {
+        try {
+            return conexion != null && !conexion.isClosed() && conexion.isValid(2);
+        } catch (SQLException e) {
+            return false;
+        }
     }
 }

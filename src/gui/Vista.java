@@ -32,7 +32,7 @@ public class Vista extends JFrame {
     /** Campo para el nombre del creador. */
     JTextField txtNombreCreador;
     /** Campo para la descripción del creador. */
-    JTextField txtDescripcionCreador;
+    JTextArea txtDescripcionCreador;
     /** Campo para el país de origen del creador. */
     JTextField txtPaisCreador;
     /** Selector de fecha de fundación del creador. */
@@ -150,6 +150,7 @@ public class Vista extends JFrame {
     private JLabel lblEstadoConexion2;
     private JLabel lblEstadoConexion3;
     private JLabel lblFecha;
+    private JScrollPane jsCreador;
 
     // búsqueda
     /** Etiqueta de estado de conexión o mensajes de la barra inferior. */
